@@ -1,6 +1,11 @@
+import os
+
 import chromadb
 
-client = chromadb.PersistentClient(path=r"E:\pythonAll\20161201\chroma_db")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_DIR = os.path.join(BASE_DIR, "chroma_db")
+
+client = chromadb.PersistentClient(path=DB_DIR)
 col = client.get_collection("medical_rag")
 
 print("总块数:", col.count())

@@ -6,7 +6,7 @@ from rank_bm25 import BM25Okapi
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
-BASE_DIR = r"E:\pythonAll\20161201"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_DIR = os.path.join(BASE_DIR, "chroma_db")
 COLLECTION = "medical_rag"
 
@@ -28,6 +28,7 @@ def bm25_search(query: str, top_k: int = 5):
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
     return [(i, scores[i]) for i in ranked[:top_k] if scores[i] > 0]
 
+phone = '''12345646'''
 
 # ============ 第 2 路：向量语义检索 ============
 embeddings = HuggingFaceEmbeddings(
