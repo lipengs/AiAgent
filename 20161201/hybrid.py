@@ -6,7 +6,7 @@ from rank_bm25 import BM25Okapi
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
-BASE_DIR = r"E:\pythonAll\20161201"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_DIR = os.path.join(BASE_DIR, "chroma_db")
 COLLECTION = "medical_rag"
 
