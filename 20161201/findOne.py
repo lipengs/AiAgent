@@ -1,17 +1,12 @@
-import os
-
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_DIR = os.path.join(BASE_DIR, "chroma_db")
 
 embeddings = HuggingFaceEmbeddings(
     model_name="BAAI/bge-small-zh-v1.5",   # 中文检索效果好，512 维
     encode_kwargs={"normalize_embeddings": True},
 )
 vs = Chroma(
-    persist_directory=DB_DIR,
+    persist_directory=r"E:\pythonAll\20161201\chroma_db",
     embedding_function=embeddings,
     collection_name="medical_rag",
 )
