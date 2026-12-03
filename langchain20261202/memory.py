@@ -74,6 +74,8 @@ result1 = agent.invoke(
     {"messages": [{"role": "user", "content": "我叫小明"}]},
     config
 )
+state = agent.get_state(config) 
+print("1当前记忆状态:", state.values)  # 输出当前记忆状态
 print(result1["messages"][-1].content)
 
 # 第二轮对话（Agent 会记得用户叫小明）
@@ -81,4 +83,5 @@ result2 = agent.invoke(
     {"messages": [{"role": "user", "content": "我叫什么名字？"}]},
     config
 )
+print("2当前记忆状态:", state.values)  # 输出当前记忆状态
 print(result2["messages"][-1].content)  # 会回答"小明"

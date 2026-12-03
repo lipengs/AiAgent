@@ -9,3 +9,13 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# 浏览器用户数据目录（含登录 Cookie，禁止提交）
+chrome_profile/
+profile_chrome/
+profile_edge/
+
+# 调试日志与截图
+*.log
+debug*.png
+job_crawler/data/
