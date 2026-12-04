@@ -10,12 +10,12 @@ load_dotenv(Path(__file__).parent / ".env")
 
 # 1. 初始化模型
 llm = ChatOpenAI(
-    model="deepseek-chat",
+    model="gpt-6.2-astra",
     temperature=0,
-    api_key=os.getenv("DEEPSEEK_API_KEY"),
-    base_url="https://api.deepseek.com",
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url="https://looking.hnix.org/v1",
 )
-
+\
 # 2. 定义工具
 @tool
 def get_weather(city: str) -> str:
@@ -57,7 +57,7 @@ agent = create_agent(
 
 # 4. 使用 Agent
 result = agent.invoke({
-    "messages": [{"role": "user", "content": "北京今天天气怎么样？"}]
+    "messages": [{"role": "user", "content": "深圳今天天气怎么样？"}]
 })
 
 print(result)

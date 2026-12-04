@@ -19,3 +19,6 @@ profile_edge/
 *.log
 debug*.png
 job_crawler/data/
+
+# 编辑器生成的分享包临时目录
+.trae-html-share-packages/
