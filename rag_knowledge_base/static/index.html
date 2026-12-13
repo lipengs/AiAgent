@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG 知识库助手</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .page { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+    header h1 { font-size: 24px; margin: 0 0 6px; }
+    header p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 16px; margin: 0 0 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    input[type="text"], input[type="number"], textarea, input[type="file"] {
+      font: inherit;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 88px; }
+    button {
+      font: inherit;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #eef2ff; color: var(--primary); }
+    button.danger { background: #fee2e2; color: var(--danger); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .status.show { display: block; }
+    .status.ok { background: #ecfdf5; color: #047857; }
+    .status.err { background: #fef2f2; color: #b91c1c; }
+    .answer {
+      margin-top: 6px;
+      white-space: pre-wrap;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: none;
+    }
+    .answer.show { display: block; }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .sources { margin-top: 12px; display: none; }
+    .sources.show { display: block; }
+    .source {
+      border-left: 3px solid var(--primary);
+      background: #f9fafb;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      border-radius: 0 6px 6px 0;
+    }
+    .source .source-head { color: var(--muted); margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>RAG 知识库助手</h1>
+      <p>Milvus 向量数据库 + DashScope 嵌入 / Qwen 大模型，上传文档后即可基于知识库问答。</p>
+    </header>
+
+    <section class="card">
+      <h2>1. 文档入库</h2>
+      <div class="grid-2">
+        <div>
+          <div class="field">
+            <label for="uploadCollection">集合名称（留空使用默认 agent_rag）</label>
+            <input id="uploadCollection" type="text" placeholder="agent_rag" />
+          </div>
+          <div class="field">
+            <label for="fileInput">选择本地文件（pdf / txt / md / docx / csv / xlsx）</label>
+            <input id="fileInput" type="file" />
+          </div>
+          <button id="uploadBtn">上传并入库</button>
+        </div>
+        <div>
+          <div class="field">
+            <label for="pathInput">或者填写服务器上的文件绝对路径</label>
+            <input id="pathInput" type="text" placeholder="E:\docs\manual.pdf" />
+          </div>
+          <button id="pathBtn" class="secondary">按路径入库</button>
+          <p class="hint">路径方式要求文件位于运行 server.py 的机器上。</p>
+        </div>
+      </div>
+      <div id="uploadStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. 知识库问答</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="queryCollection">集合名称（留空使用默认）</label>
+          <input id="queryCollection" type="text" placeholder="agent_rag" />
+        </div>
+        <div class="field">
+          <label for="topK">检索条数 k</label>
+          <input id="topK" type="number" min="1" max="20" value="5" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="question">你的问题</label>
+        <textarea id="question" placeholder="例如：这本手册里如何配置客户端？"></textarea>
+      </div>
+      <div class="row">
+        <button id="askBtn">提问</button>
+        <button id="searchBtn" class="secondary">只做相似度搜索</button>
+      </div>
+      <div id="queryStatus" class="status"></div>
+      <div id="answer" class="answer"></div>
+      <div id="sources" class="sources"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. 集合管理</h2>
+      <div class="row">
+        <button id="infoBtn" class="secondary">查看集合信息</button>
+        <button id="clearBtn" class="danger">清空当前集合</button>
+      </div>
+      <div id="adminStatus" class="status"></div>
+    </section>
+  </div>
+
+  <script>
+    const API = "/api/vector";
+
+    const uploadStatus = document.getElementById("uploadStatus");
+    const queryStatus = document.getElementById("queryStatus");
+    const adminStatus = document.getElementById("adminStatus");
+    const answerBox = document.getElementById("answer");
+    const sourcesBox = document.getElementById("sources");
+
+    function setStatus(el, message, ok) {
+      el.textContent = message;
+      el.className = "status show " + (ok ? "ok" : "err");
+    }
+
+    function showAnswer(text) {
+      answerBox.textContent = text;
+      answerBox.classList.add("show");
+    }
+
+    function renderSources(list) {
+      sourcesBox.innerHTML = "";
+      if (!list || list.length === 0) {
+        sourcesBox.classList.remove("show");
+        return;
+      }
+      const title = document.createElement("div");
+      title.className = "meta";
+      title.textContent = "参考来源（共 " + list.length + " 条）";
+      sourcesBox.appendChild(title);
+
+      list.forEach(function (item, index) {
+        const div = document.createElement("div");
+        div.className = "source";
+        const head = document.createElement("div");
+        head.className = "source-head";
+        head.textContent =
+          "[" + (index + 1) + "] 相似度 " + item.score +
+          (item.file_name ? " · " + item.file_name : "") +
+          (item.page ? " · 第 " + item.page + " 页" : "");
+        const body = document.createElement("div");
+        body.textContent = item.content.length > 220
+          ? item.content.slice(0, 220) + "..."
+          : item.content;
+        div.appendChild(head);
+        div.appendChild(body);
+        sourcesBox.appendChild(div);
+      });
+      sourcesBox.classList.add("show");
+    }
+
+    async function readError(response) {
+      let detail = "HTTP " + response.status;
+      try {
+        const data = await response.json();
+        if (data && data.error) { detail = data.error; }
+      } catch (e) { /* 忽略非 JSON 响应 */ }
+      return detail;
+    }
+
+    async function uploadFile() {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) {
+        setStatus(uploadStatus, "请先选择一个文件", false);
+        return;
+      }
+      const form = new FormData();
+      form.append("file", file);
+      form.append("collection_name", document.getElementById("uploadCollection").value.trim());
+
+      setStatus(uploadStatus, "正在上传并处理，请稍候...", true);
+      try {
+        const response = await fetch(API + "/upload_file", { method: "POST", body: form });
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        const info = data.database_info;
+        setStatus(uploadStatus, data.message + "\n当前集合条数：" + info.row_count, true);
+      } catch (error) {
+        setStatus(uploadStatus, "入库失败：" + error.message, false);
+      }
+    }
+
+    async function uploadPath() {
+      const filePath = document.getElementById("pathInput").value.trim();
+      if (!filePath) {
+        setStatus(uploadStatus, "请填写文件绝对路径", false);
+        return;
+      }
+      setStatus(uploadStatus, "正在处理，请稍候...", true);
+      try {
+        const response = await fetch(API + "/upload_document", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            file_path: filePath,
+            collection_name: document.getElementById("uploadCollection").value.trim()
+          })
+        });
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        setStatus(uploadStatus, data.message + "\n当前集合条数：" + data.database_info.row_count, true);
+      } catch (error) {
+        setStatus(uploadStatus, "入库失败：" + error.message, false);
+      }
+    }
+
+    function queryPayload() {
+      const question = document.getElementById("question").value.trim();
+      if (!question) {
+        setStatus(queryStatus, "请先输入问题", false);
+        return null;
+      }
+      return {
+        question: question,
+        collection_name: document.getElementById("queryCollection").value.trim(),
+        k: Number(document.getElementById("topK").value) || 5
+      };
+    }
+
+    async function ask() {
+      const payload = queryPayload();
+      if (!payload) { return; }
+      setStatus(queryStatus, "正在检索并生成回答，请稍候...", true);
+      answerBox.classList.remove("show");
+      sourcesBox.classList.remove("show");
+      try {
+        const response = await fetch(API + "/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        setStatus(queryStatus, "完成，最高相似度：" + Number(data.confidence).toFixed(4), true);
+        showAnswer(data.answer);
+        renderSources(data.sources);
+      } catch (error) {
+        setStatus(queryStatus, "问答失败：" + error.message, false);
+      }
+    }
+
+    async function searchOnly() {
+      const payload = queryPayload();
+      if (!payload) { return; }
+      setStatus(queryStatus, "正在检索...", true);
+      answerBox.classList.remove("show");
+      sourcesBox.classList.remove("show");
+      try {
+        const response = await fetch(API + "/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: payload.question,
+            collection_name: payload.collection_name,
+            k: payload.k
+          })
+        });
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        setStatus(queryStatus, "命中 " + data.count + " 条结果（仅检索，未调用大模型）", true);
+        renderSources(data.results);
+      } catch (error) {
+        setStatus(queryStatus, "检索失败：" + error.message, false);
+      }
+    }
+
+    async function loadInfo() {
+      const name = document.getElementById("queryCollection").value.trim();
+      setStatus(adminStatus, "正在查询...", true);
+      try {
+        const url = API + "/collection_info" + (name ? "?collection_name=" + encodeURIComponent(name) : "");
+        const response = await fetch(url);
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        const info = data.database_info;
+        const lines = [
+          "集合：" + info.collection_name,
+          "是否存在：" + (info.exists ? "是" : "否"),
+          "向量条数：" + info.row_count,
+          "Milvus：" + info.milvus,
+          "嵌入模型：" + info.embedding_model,
+          "对话模型：" + info.llm_model,
+          "全部集合：" + (data.collections.length ? data.collections.join("，") : "无")
+        ];
+        setStatus(adminStatus, lines.join("\n"), true);
+      } catch (error) {
+        setStatus(adminStatus, "查询失败：" + error.message, false);
+      }
+    }
+
+    async function clearCollection() {
+      const name = document.getElementById("queryCollection").value.trim();
+      const target = name || "默认集合";
+      if (!window.confirm("确定要删除 " + target + " 吗？该操作不可恢复。")) { return; }
+      setStatus(adminStatus, "正在删除...", true);
+      try {
+        const response = await fetch(API + "/clear_collection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ collection_name: name })
+        });
+        if (!response.ok) { throw new Error(await readError(response)); }
+        const data = await response.json();
+        setStatus(adminStatus, data.message, true);
+      } catch (error) {
+        setStatus(adminStatus, "删除失败：" + error.message, false);
+      }
+    }
+
+    document.getElementById("uploadBtn").addEventListener("click", uploadFile);
+    document.getElementById("pathBtn").addEventListener("click", uploadPath);
+    document.getElementById("askBtn").addEventListener("click", ask);
+    document.getElementById("searchBtn").addEventListener("click", searchOnly);
+    document.getElementById("infoBtn").addEventListener("click", loadInfo);
+    document.getElementById("clearBtn").addEventListener("click", clearCollection);
+  </script>
+</body>
+</html>
