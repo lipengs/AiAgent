@@ -14,7 +14,8 @@ class DocumentLoader:
 
     SUPPORTED_EXTENSIONS = {".pdf", ".txt", ".md", ".docx", ".csv", ".xlsx", ".xls"}
 
-    def load(self, file_path: str) -> List[Document]:
+    def load(self, file_path: str, file_name: str = "") -> List[Document]:
+        """加载文档；file_name 用于覆盖元数据里展示的文件名（如上传时的原始文件名）"""
         path = Path(file_path).expanduser()
         if not path.is_file():
             raise FileNotFoundError(f"文件不存在: {path}")
@@ -39,6 +40,10 @@ class DocumentLoader:
         for doc in documents:
             doc.metadata.setdefault("source", str(path.resolve()))
             doc.metadata.setdefault("file_name", path.name)
+            if file_name:
+                # 上传场景下临时文件名没有意义，统一替换成原始文件名
+                doc.metadata["file_name"] = file_name
+                doc.metadata["source"] = file_name
 
         return [doc for doc in documents if doc.page_content.strip()]
 

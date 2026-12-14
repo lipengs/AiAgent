@@ -243,6 +243,9 @@ def main():
     ap.add_argument("--pages", type=int, default=3, help="每个关键词目标页数（每页约15条）")
     ap.add_argument("--max-details", type=int, default=120)
     ap.add_argument("--no-details", action="store_true")
+    ap.add_argument("--tag", default="Agent岗位", help="用于输出文件名")
+    ap.add_argument("--topic", default="AI Agent 相关岗位", help="用于报告标题")
+    ap.add_argument("--title-filter", default="", help="只保留标题匹配该正则的岗位")
     args = ap.parse_args()
 
     city_code = CITY_CODES[args.city]
@@ -285,6 +288,12 @@ def main():
         jobs = list(merged.values())
         log(f"去重后 {len(jobs)} 条")
 
+        if args.title_filter:
+            pat = re.compile(args.title_filter)
+            before = len(jobs)
+            jobs = [j for j in jobs if pat.search(j.get("title") or "")]
+            log(f"标题过滤 {args.title_filter}：{before} -> {len(jobs)} 条")
+
         if not args.no_details:
             log(f"抓取详情（最多 {args.max_details} 条）")
             for i, j in enumerate(jobs[: args.max_details], 1):
@@ -298,10 +307,10 @@ def main():
             enrich(j)
         save_raw(jobs)
 
-        xlsx = DATA_DIR / f"BOSS_{args.city}_Agent岗位_{datetime.now().strftime('%Y%m%d')}.xlsx"
+        xlsx = DATA_DIR / f"BOSS_{args.city}_{args.tag}_{datetime.now().strftime('%Y%m%d')}.xlsx"
         build_excel(jobs, xlsx)
-        report = DATA_DIR / f"BOSS_{args.city}_Agent岗位分析报告_{datetime.now().strftime('%Y%m%d')}.md"
-        build_report(jobs, report)
+        report = DATA_DIR / f"BOSS_{args.city}_{args.tag}分析报告_{datetime.now().strftime('%Y%m%d')}.md"
+        build_report(jobs, report, topic=args.topic)
         log(f"完成：{len(jobs)} 条岗位")
         log(f"Excel：{xlsx}")
         log(f"报告：{report}")

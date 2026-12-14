@@ -1,14 +1,14 @@
-"""向量数据库管理器：负责 RAG 的写入流程（加载 -> 切分 -> 向量化 -> 存入 Milvus）。"""
+"""向量数据库管理器：负责 RAG 的写入流程（加载 -> 切分 -> 向量化 -> 存入 Chroma）。"""
 
 import os
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import chromadb
 from dotenv import load_dotenv
-from langchain_community.embeddings import DashScopeEmbeddings
+from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_milvus import Milvus
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from pymilvus import MilvusClient
 
 from document_loader import DocumentLoader
 
@@ -16,31 +16,27 @@ load_dotenv()
 
 
 class VectorDatabaseManager:
-    """Milvus 连接、文档处理（加载 + 切分）与向量存储"""
+    """Chroma 本地库连接、文档处理（加载 + 切分）与向量存储"""
 
     def __init__(
         self,
-        milvus_host: Optional[str] = None,
-        milvus_port: Optional[str] = None,
+        persist_directory: Optional[str] = None,
         collection_name: Optional[str] = None,
         embedding_model: Optional[str] = None,
         chunk_size: int = 500,
         chunk_overlap: int = 50,
     ):
-        # 1. 配置参数
-        self.milvus_host = milvus_host or os.getenv("MILVUS_HOST", "127.0.0.1")
-        self.milvus_port = str(milvus_port or os.getenv("MILVUS_PORT", "19530"))
+        # 1. 配置参数：默认把数据落在项目目录下的 chroma_db/
+        default_dir = Path(__file__).with_name("chroma_db")
+        self.persist_directory = str(
+            Path(persist_directory or os.getenv("CHROMA_DIR") or default_dir).resolve()
+        )
         self.collection_name = collection_name or os.getenv("COLLECTION_NAME", "agent_rag")
-        self.embedding_model = embedding_model or os.getenv("EMBEDDING_MODEL", "text-embedding-v1")
-        self.connection_args = {"host": self.milvus_host, "port": self.milvus_port}
-        # 使用 COSINE 相似度：分数越大越相似，与 SIMILARITY_THRESHOLD 的语义一致
-        self.index_params = {
-            "index_type": "FLAT",
-            "metric_type": "COSINE",
-            "params": {},
-        }
+        self.embedding_model = embedding_model or os.getenv(
+            "EMBEDDING_MODEL", "text-embedding-v1"
+        )
 
-        # 2. 初始化嵌入模型（DashScope text-embedding-v1，1536 维）
+        # 2. 初始化嵌入模型（云embedding需要 Key，无 Key 时自动回退本地模型）
         self._init_embeddings()
 
         # 3. 初始化文本切分器
@@ -51,64 +47,83 @@ class VectorDatabaseManager:
         )
 
         self.document_loader = DocumentLoader()
-        self._vectorstores: Dict[str, Milvus] = {}
-        self._client: Optional[MilvusClient] = None
+        self._vectorstores: Dict[str, Chroma] = {}
+        self._client: Optional[chromadb.ClientAPI] = None
 
-        # 4. 连接 Milvus（失败不阻塞进程，调用具体方法时再报错）
+        # 4. 初始化 Chroma（失败不阻塞进程，调用具体方法时再报错）
         self.connected = False
         self.connection_error = ""
-        self._connect_to_milvus()
+        self._connect_to_chroma()
 
     def _init_embeddings(self) -> None:
         api_key = os.getenv("DASHSCOPE_API_KEY", "").strip()
-        if not api_key:
-            raise RuntimeError(
-                "未配置 DASHSCOPE_API_KEY，请先在 .env 中填写阿里云百炼 API Key"
+        provider = os.getenv("EMBEDDING_PROVIDER", "").strip().lower()
+        use_local = provider == "local" or not api_key or api_key.startswith("sk-placeholder")
+
+        if use_local:
+            # 本地嵌入：BAAI/bge-small-zh-v1.5（中文小模型，512 维，无需联网）
+            from langchain_huggingface import HuggingFaceEmbeddings
+
+            self.embedding_model = os.getenv("LOCAL_EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5")
+            self.embeddings = HuggingFaceEmbeddings(
+                model_name=self.embedding_model,
+                model_kwargs={"local_files_only": True},
+                encode_kwargs={"normalize_embeddings": True},
             )
+            return
+
+        from langchain_community.embeddings import DashScopeEmbeddings
+
         self.embeddings = DashScopeEmbeddings(
             model=self.embedding_model,
             dashscope_api_key=api_key,
         )
 
-    def _connect_to_milvus(self) -> None:
+    def _connect_to_chroma(self) -> None:
         try:
-            self._client = MilvusClient(
-                uri=f"http://{self.milvus_host}:{self.milvus_port}",
-                timeout=3,
-            )
+            Path(self.persist_directory).mkdir(parents=True, exist_ok=True)
+            self._client = chromadb.PersistentClient(path=self.persist_directory)
             self._client.list_collections()
             self.connected = True
             self.connection_error = ""
-        except Exception as exc:  # 连接失败属于外部依赖问题，这里统一转成可读提示
+        except Exception as exc:  # 本地库初始化失败，统一转成可读提示
             self._client = None
             self.connected = False
             self.connection_error = (
-                f"无法连接 Milvus {self.milvus_host}:{self.milvus_port}：{exc}。"
-                "请先执行 docker-compose up -d 启动服务"
+                f"无法初始化 Chroma 本地库 {self.persist_directory}：{exc}"
             )
             print(f"[警告] {self.connection_error}")
 
-    def _ensure_connected(self) -> MilvusClient:
+    def _ensure_connected(self) -> chromadb.ClientAPI:
         if not self.connected:
-            self._connect_to_milvus()
+            self._connect_to_chroma()
         if not self.connected or self._client is None:
             raise RuntimeError(self.connection_error)
         return self._client
 
+    def _collection_names(self) -> List[str]:
+        client = self._ensure_connected()
+        return [getattr(item, "name", str(item)) for item in client.list_collections()]
+
     # ------------------------------------------------------------------
     # 文档处理：加载 -> 切分
     # ------------------------------------------------------------------
-    def load_document(self, file_path: str) -> List[Document]:
+    def load_document(self, file_path: str, file_name: str = "") -> List[Document]:
         """加载单个文件，PDF 会按页返回多个 Document"""
-        return self.document_loader.load(file_path)
+        return self.document_loader.load(file_path, file_name=file_name)
 
     def split_documents(self, documents: List[Document]) -> List[Document]:
         """把长文档切分为小块"""
         return self.text_splitter.split_documents(documents)
 
-    def process_file(self, file_path: str, collection_name: Optional[str] = None) -> bool:
+    def process_file(
+        self,
+        file_path: str,
+        collection_name: Optional[str] = None,
+        file_name: str = "",
+    ) -> bool:
         """处理单个文件：加载 -> 切分 -> 存入向量数据库"""
-        documents = self.load_document(file_path)
+        documents = self.load_document(file_path, file_name=file_name)
         split_docs = self.split_documents(documents)
         if not split_docs:
             print(f"[提示] {file_path} 中没有可入库的文本内容")
@@ -120,15 +135,19 @@ class VectorDatabaseManager:
     # ------------------------------------------------------------------
     # 向量存储
     # ------------------------------------------------------------------
-    def _get_vectorstore(self, collection_name: Optional[str] = None) -> Milvus:
+    def _get_vectorstore(self, collection_name: Optional[str] = None) -> Chroma:
         target = collection_name or self.collection_name
         if target not in self._vectorstores:
-            self._ensure_connected()
-            self._vectorstores[target] = Milvus(
-                embedding_function=self.embeddings,
+            client = self._ensure_connected()
+            kwargs = {}
+            if target not in self._collection_names():
+                # 新集合统一用 cosine，和 SIMILARITY_THRESHOLD 的语义保持一致
+                kwargs["collection_metadata"] = {"hnsw:space": "cosine"}
+            self._vectorstores[target] = Chroma(
+                client=client,
                 collection_name=target,
-                connection_args=self.connection_args,
-                index_params=self.index_params,
+                embedding_function=self.embeddings,
+                **kwargs,
             )
         return self._vectorstores[target]
 
@@ -137,22 +156,9 @@ class VectorDatabaseManager:
         documents: List[Document],
         collection_name: Optional[str] = None,
     ) -> None:
-        """将文档写入 Milvus：集合已存在则追加，否则新建"""
-        target = collection_name or self.collection_name
-        client = self._ensure_connected()
-
-        if client.has_collection(target):
-            vectorstore = self._get_vectorstore(target)
-            vectorstore.add_documents(documents)
-        else:
-            vectorstore = Milvus.from_documents(
-                documents=documents,
-                embedding=self.embeddings,
-                collection_name=target,
-                connection_args=self.connection_args,
-                index_params=self.index_params,
-            )
-        self._vectorstores[target] = vectorstore
+        """将文档写入 Chroma：集合不存在时自动创建"""
+        vectorstore = self._get_vectorstore(collection_name)
+        vectorstore.add_documents(documents)
 
     def search(
         self,
@@ -160,14 +166,14 @@ class VectorDatabaseManager:
         k: int = 5,
         collection_name: Optional[str] = None,
     ) -> List[Tuple[Document, float]]:
-        """相似度搜索，返回 [(文档, 相似度)]，COSINE 下分数越大越相似"""
+        """相似度搜索，返回 [(文档, 相似度)]；Chroma 返回距离，这里转成相似度（越大越相似）"""
         target = collection_name or self.collection_name
-        client = self._ensure_connected()
-        if not client.has_collection(target):
+        if target not in self._collection_names():
             return []
 
         results = self._get_vectorstore(target).similarity_search_with_score(query, k=k)
-        return sorted(results, key=lambda item: item[1], reverse=True)
+        converted = [(doc, 1.0 - float(distance)) for doc, distance in results]
+        return sorted(converted, key=lambda item: item[1], reverse=True)
 
     # ------------------------------------------------------------------
     # 集合管理
@@ -176,31 +182,31 @@ class VectorDatabaseManager:
         target = collection_name or self.collection_name
         client = self._ensure_connected()
 
-        exists = client.has_collection(target)
+        names = self._collection_names()
+        exists = target in names
         row_count = 0
         if exists:
-            stats = client.get_collection_stats(target)
-            row_count = int(stats.get("row_count", 0))
+            row_count = int(client.get_collection(target).count())
         return {
             "collection_name": target,
             "exists": exists,
             "row_count": row_count,
-            "milvus": f"{self.milvus_host}:{self.milvus_port}",
+            "backend": "Chroma",
+            "persist_directory": self.persist_directory,
             "embedding_model": self.embedding_model,
             "llm_model": os.getenv("LLM_MODEL", "qwen-plus"),
         }
 
     def list_collections(self) -> List[str]:
-        client = self._ensure_connected()
-        return list(client.list_collections())
+        return self._collection_names()
 
     def clear_collection(self, collection_name: Optional[str] = None) -> bool:
         """删除整个集合（不可恢复），集合不存在时返回 False"""
         target = collection_name or self.collection_name
         client = self._ensure_connected()
-        if not client.has_collection(target):
+        if target not in self._collection_names():
             return False
 
-        client.drop_collection(target)
+        client.delete_collection(target)
         self._vectorstores.pop(target, None)
         return True

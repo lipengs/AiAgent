@@ -78,6 +78,18 @@ SKILL_PATTERNS = [
     ("Agent框架", r"autogen|crewai|semantic kernel|agent框架|智能体框架"),
     ("具身/机器人", r"具身|机器人|embodied"),
     ("语音/多模态", r"多模态|语音识别|asr|tts"),
+    ("WMS 仓储系统", r"\bwms\b|仓储管理|仓库管理"),
+    ("TMS 运输系统", r"\btms\b|运输管理|物流管理"),
+    ("OMS/订单履约", r"\boms\b|订单管理|订单履约"),
+    ("ERP/SAP", r"\berp\b|\bsap\b"),
+    ("SRM/采购", r"\bsrm\b|采购管理|供应商管理"),
+    ("供应链", r"供应链|supply\s*chain"),
+    ("库存/补货", r"库存|补货|调拨"),
+    ("BI/数据看板", r"power\s*bi|tableau|帆软|finebi|数据看板"),
+    ("Axure/原型", r"axure|原型设计|墨刀|figma"),
+    ("项目管理", r"pmp|项目管理|敏捷|scrum"),
+    ("B端产品", r"b端|to\s*b|后台产品|业务中台"),
+    ("需求分析", r"需求分析|需求调研"),
 ]
 
 
@@ -236,8 +248,19 @@ def enrich(job):
     desc = (job.get("description") or "").lower()
     hits = [name for name, pat in SKILL_PATTERNS if re.search(pat, desc)]
     api_skills = [s for s in (job.get("skills") or "").split("、") if s]
+    aliases = {
+        "wms": "WMS 仓储系统",
+        "tms": "TMS 运输系统",
+        "oms": "OMS/订单履约",
+        "erp": "ERP/SAP",
+        "srm": "SRM/采购",
+        "rag": "RAG/检索增强",
+        "nlp": "NLP",
+        "bi": "BI/数据看板",
+    }
     merged = []
     for s in api_skills + hits:
+        s = aliases.get(s.lower(), s)
         if s not in merged:
             merged.append(s)
     job["skillTags"] = "、".join(merged)
@@ -347,7 +370,7 @@ def build_excel(jobs, path):
     log(f"Excel 已生成：{path}")
 
 
-def build_report(jobs, path):
+def build_report(jobs, path, topic="AI Agent 相关岗位"):
     total = len(jobs)
     companies = len({j.get("company") for j in jobs if j.get("company")})
     sal = [j["salaryMidK"] for j in jobs if j.get("salaryMidK")]
@@ -366,7 +389,7 @@ def build_report(jobs, path):
     comp_counter = Counter(j.get("company") for j in jobs if j.get("company"))
     kw_counter = Counter(k for j in jobs for k in j.get("keywordList", []))
 
-    lines = ["# 深圳 AI Agent 相关岗位分析报告\n"]
+    lines = [f"# 深圳 {topic}分析报告\n"]
     lines.append(f"- 采集时间：{datetime.now().strftime('%Y-%m-%d %H:%M')}")
     lines.append("- 数据来源：BOSS直聘（深圳）")
     lines.append(f"- 搜索关键词：{'、'.join(sorted(kw_counter))}")
@@ -397,7 +420,7 @@ def build_report(jobs, path):
     lines.append("")
 
     lines.append("## 四、招聘量 TOP 公司")
-    lines.append("| 公司 | 在招 Agent 相关岗位数 |")
+    lines.append("| 公司 | 在招相关岗位数 |")
     lines.append("|---|---|")
     for name, cnt in comp_counter.most_common(15):
         lines.append(f"| {name} | {cnt} |")
@@ -420,11 +443,11 @@ def build_report(jobs, path):
 
     lines.append("## 六、简要结论")
     top_skills = "、".join([k for k, _ in skill_counter.most_common(8)]) or "样本不足"
-    lines.append(f"- 深圳 Agent 相关岗位主流技术栈集中在：{top_skills}。")
+    lines.append(f"- 深圳 {topic} 的高频技能集中在：{top_skills}。")
     if sal:
         lines.append(f"- 样本月薪中位数约 {median_sal}K，年薪中位样本上限约 {max(annual) if annual else 0}K。")
     lines.append(f"- 招聘主力公司包括：{'、'.join([k for k, _ in comp_counter.most_common(5)])}。")
-    lines.append("- 建议重点准备 RAG、多智能体、MCP、模型微调/部署等能力组合，并准备可落地的 Agent 项目案例。\n")
+    lines.append("- 建议按高频技能补充对应系统经验与可量化的项目案例。\n")
     lines.append("---\n*数据由脚本自动采集，仅用于求职市场参考；岗位信息可能随时间变化。*")
 
     with open(path, "w", encoding="utf-8") as f:

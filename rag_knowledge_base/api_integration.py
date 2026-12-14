@@ -121,7 +121,9 @@ def upload_file():
     try:
         upload.save(temp_path)
         manager = get_manager()
-        success = manager.process_file(temp_path, collection_name)
+        success = manager.process_file(
+            temp_path, collection_name, file_name=upload.filename
+        )
         if not success:
             return _fail(f"文档没有可入库的文本内容: {upload.filename}", 400)
         info = manager.get_database_info(collection_name)

@@ -48,12 +48,17 @@ class VectorRetriever:
         self.similarity_threshold = threshold
         self.llm_model = llm_model or os.getenv("LLM_MODEL", "qwen-plus")
 
-        api_key = os.getenv("DASHSCOPE_API_KEY", "").strip()
-        if not api_key:
+        # 优先用 LLM_API_KEY / LLM_BASE_URL，未配置时回落到 DashScope
+        api_key = (
+            os.getenv("LLM_API_KEY", "").strip()
+            or os.getenv("DASHSCOPE_API_KEY", "").strip()
+        )
+        if not api_key or api_key.startswith("sk-placeholder"):
             raise RuntimeError(
-                "未配置 DASHSCOPE_API_KEY，请先在 .env 中填写阿里云百炼 API Key"
+                "未配置可用的 DASHSCOPE_API_KEY 或 LLM_API_KEY，请先在 .env 中填写"
             )
-        self.llm_client = OpenAI(api_key=api_key, base_url=DASHSCOPE_BASE_URL)
+        base_url = os.getenv("LLM_BASE_URL", "").strip() or DASHSCOPE_BASE_URL
+        self.llm_client = OpenAI(api_key=api_key, base_url=base_url)
 
     # ------------------------------------------------------------------
     # 检索

@@ -24,7 +24,7 @@ def main() -> None:
     print("文档处理成功")
     print(f"  集合：{info['collection_name']}")
     print(f"  向量条数：{info['row_count']}")
-    print(f"  Milvus：{info['milvus']}")
+    print(f"  存储：{info['backend']}（{info['persist_directory']}）")
     print(f"  嵌入模型：{info['embedding_model']}")
 
 

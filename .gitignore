@@ -22,3 +22,6 @@ job_crawler/data/
 
 # 编辑器生成的分享包临时目录
 .trae-html-share-packages/
+
+# 本地向量库数据
+rag_knowledge_base/chroma_db/
