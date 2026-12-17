@@ -1,0 +1,1600 @@
+[
+  {
+    "scenario": "closed",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "review_mortgage",
+      "resolved"
+    ],
+    "trace": [
+      {
+        "event": "LAB01:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB01:0:promote",
+            "data": {
+              "main_id": "CL-LAB01",
+              "record_id": "REC-LAB01",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB01:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB01:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB01:1:project",
+            "data": {
+              "id": "PJ-LAB01",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB01:1:relation",
+            "data": {
+              "record_id": "REC-LAB01",
+              "project_id": "PJ-LAB01"
+            }
+          },
+          "risk": {
+            "id": "LAB01:1:risk",
+            "data": {
+              "project_id": "PJ-LAB01",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB01:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "review_mortgage",
+        "proposal": "汇总办理及归档凭证，交人工复核",
+        "draft": "汇总办理及归档凭证，交人工复核",
+        "evidence": {
+          "mmst": {
+            "id": "LAB01:2:mmst",
+            "data": {
+              "id": "UCA-LAB01",
+              "project_id": "PJ-LAB01",
+              "contract": "CT-LAB01",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB01:2:document",
+            "data": {
+              "contract": "CT-LAB01",
+              "source_org": "A",
+              "archived": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_mortgage"
+          }
+        ]
+      },
+      {
+        "event": "LAB01:3",
+        "agent": "贷后服务",
+        "stage": "service",
+        "finding": "resolved",
+        "proposal": "核对结清与解押回执后归档",
+        "draft": "核对结清与解押回执后归档",
+        "evidence": {
+          "ledger": {
+            "id": "LAB01:3:ledger",
+            "data": {
+              "project_id": "PJ-LAB01",
+              "contract": "CT-LAB01",
+              "status": "SETTLED"
+            }
+          },
+          "plan": {
+            "id": "LAB01:3:plan",
+            "data": {
+              "project_id": "PJ-LAB01",
+              "balance_fen": 0,
+              "unposted_payment": false
+            }
+          },
+          "release": {
+            "id": "LAB01:3:release",
+            "data": {
+              "contract": "CT-LAB01",
+              "receipt": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "ledger"
+          },
+          {
+            "kind": "read",
+            "choice": "plan"
+          },
+          {
+            "kind": "read",
+            "choice": "release"
+          },
+          {
+            "kind": "finish",
+            "choice": "resolved"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "optout",
+    "expected": [
+      "stop_contact"
+    ],
+    "trace": [
+      {
+        "event": "LAB02:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "stop_contact",
+        "proposal": "记录拒绝联系，停止跟进",
+        "draft": "记录拒绝联系，停止跟进",
+        "evidence": {
+          "promote": {
+            "id": "LAB02:0:promote",
+            "data": {
+              "main_id": "CL-LAB02",
+              "record_id": "REC-LAB02",
+              "source": "7",
+              "contact_ok": false,
+              "owner_unique": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "finish",
+            "choice": "stop_contact"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "duplicate",
+    "expected": [
+      "verify_owner"
+    ],
+    "trace": [
+      {
+        "event": "LAB03:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "verify_owner",
+        "proposal": "核实线索归属，避免多人跟进",
+        "draft": "核实线索归属，避免多人跟进",
+        "evidence": {
+          "promote": {
+            "id": "LAB03:0:promote",
+            "data": {
+              "main_id": "CL-LAB03",
+              "record_id": "REC-LAB03",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": false
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "finish",
+            "choice": "verify_owner"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "unsigned",
+    "expected": [
+      "prepare_intake",
+      "authorization"
+    ],
+    "trace": [
+      {
+        "event": "LAB04:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB04:0:promote",
+            "data": {
+              "main_id": "CL-LAB04",
+              "record_id": "REC-LAB04",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB04:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB04:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "authorization",
+        "proposal": "核查授权签章状态",
+        "draft": "核查授权签章状态",
+        "evidence": {
+          "project": {
+            "id": "LAB04:1:project",
+            "data": {
+              "id": "PJ-LAB04",
+              "workflow": "APPOINT_CEN",
+              "authorization": "pending"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "finish",
+            "choice": "authorization"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "unlinked",
+    "expected": [
+      "prepare_intake",
+      "link_missing"
+    ],
+    "trace": [
+      {
+        "event": "LAB05:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB05:0:promote",
+            "data": {
+              "main_id": "CL-LAB05",
+              "record_id": "REC-LAB05",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB05:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB05:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "link_missing",
+        "proposal": "核查项目与线索关系及客户消息",
+        "draft": "核查项目与线索关系及客户消息",
+        "evidence": {
+          "project": {
+            "id": "LAB05:1:project",
+            "data": {
+              "id": "PJ-LAB05",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB05:1:relation",
+            "data": {
+              "record_id": "REC-LAB05",
+              "project_id": null
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "finish",
+            "choice": "link_missing"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "risk_error",
+    "expected": [
+      "prepare_intake",
+      "rule_unknown"
+    ],
+    "trace": [
+      {
+        "event": "LAB06:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB06:0:promote",
+            "data": {
+              "main_id": "CL-LAB06",
+              "record_id": "REC-LAB06",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB06:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB06:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "rule_unknown",
+        "proposal": "规则结果不可用，转人工复核",
+        "draft": "规则结果不可用，转人工复核",
+        "evidence": {
+          "project": {
+            "id": "LAB06:1:project",
+            "data": {
+              "id": "PJ-LAB06",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB06:1:relation",
+            "data": {
+              "record_id": "REC-LAB06",
+              "project_id": "PJ-LAB06"
+            }
+          },
+          "risk": {
+            "id": "LAB06:1:risk",
+            "data": {
+              "project_id": "PJ-LAB06",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "ERROR"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "rule_unknown"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "reassigned",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "reassigned"
+    ],
+    "trace": [
+      {
+        "event": "LAB07:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB07:0:promote",
+            "data": {
+              "main_id": "CL-LAB07",
+              "record_id": "REC-LAB07",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB07:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB07:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB07:1:project",
+            "data": {
+              "id": "PJ-LAB07",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB07:1:relation",
+            "data": {
+              "record_id": "REC-LAB07",
+              "project_id": "PJ-LAB07"
+            }
+          },
+          "risk": {
+            "id": "LAB07:1:risk",
+            "data": {
+              "project_id": "PJ-LAB07",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB07:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "reassigned",
+        "proposal": "机构已改派，核查回传对应的申请",
+        "draft": "机构已改派，核查回传对应的申请",
+        "evidence": {
+          "mmst": {
+            "id": "LAB07:2:mmst",
+            "data": {
+              "id": "UCA-LAB07",
+              "project_id": "PJ-LAB07",
+              "contract": "CT-LAB07",
+              "current_org": "B",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB07:2:document",
+            "data": {
+              "contract": "CT-LAB07",
+              "source_org": "A",
+              "archived": true
+            }
+          },
+          "dispatch": {
+            "id": "LAB07:2:dispatch",
+            "data": {
+              "uca_id": "UCA-LAB07",
+              "changed": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "read",
+            "choice": "dispatch"
+          },
+          {
+            "kind": "finish",
+            "choice": "reassigned"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "missing_file",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "file_pending"
+    ],
+    "trace": [
+      {
+        "event": "LAB08:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB08:0:promote",
+            "data": {
+              "main_id": "CL-LAB08",
+              "record_id": "REC-LAB08",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB08:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB08:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB08:1:project",
+            "data": {
+              "id": "PJ-LAB08",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB08:1:relation",
+            "data": {
+              "record_id": "REC-LAB08",
+              "project_id": "PJ-LAB08"
+            }
+          },
+          "risk": {
+            "id": "LAB08:1:risk",
+            "data": {
+              "project_id": "PJ-LAB08",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB08:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "file_pending",
+        "proposal": "核查抵押附件下载及补件记录",
+        "draft": "核查抵押附件下载及补件记录",
+        "evidence": {
+          "mmst": {
+            "id": "LAB08:2:mmst",
+            "data": {
+              "id": "UCA-LAB08",
+              "project_id": "PJ-LAB08",
+              "contract": "CT-LAB08",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB08:2:document",
+            "data": {
+              "contract": "CT-LAB08",
+              "source_org": "A",
+              "archived": false
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "file_pending"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "partial",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "review_mortgage",
+      "partial"
+    ],
+    "trace": [
+      {
+        "event": "LAB09:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB09:0:promote",
+            "data": {
+              "main_id": "CL-LAB09",
+              "record_id": "REC-LAB09",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB09:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB09:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB09:1:project",
+            "data": {
+              "id": "PJ-LAB09",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB09:1:relation",
+            "data": {
+              "record_id": "REC-LAB09",
+              "project_id": "PJ-LAB09"
+            }
+          },
+          "risk": {
+            "id": "LAB09:1:risk",
+            "data": {
+              "project_id": "PJ-LAB09",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB09:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "review_mortgage",
+        "proposal": "汇总办理及归档凭证，交人工复核",
+        "draft": "汇总办理及归档凭证，交人工复核",
+        "evidence": {
+          "mmst": {
+            "id": "LAB09:2:mmst",
+            "data": {
+              "id": "UCA-LAB09",
+              "project_id": "PJ-LAB09",
+              "contract": "CT-LAB09",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB09:2:document",
+            "data": {
+              "contract": "CT-LAB09",
+              "source_org": "A",
+              "archived": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_mortgage"
+          }
+        ]
+      },
+      {
+        "event": "LAB09:3",
+        "agent": "贷后服务",
+        "stage": "service",
+        "finding": "partial",
+        "proposal": "仅部分放款，核对资金流水",
+        "draft": "仅部分放款，核对资金流水",
+        "evidence": {
+          "ledger": {
+            "id": "LAB09:3:ledger",
+            "data": {
+              "project_id": "PJ-LAB09",
+              "contract": "CT-LAB09",
+              "status": "PART_LEND"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "ledger"
+          },
+          {
+            "kind": "finish",
+            "choice": "partial"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "paid_pending",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "review_mortgage",
+      "reconcile"
+    ],
+    "trace": [
+      {
+        "event": "LAB10:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB10:0:promote",
+            "data": {
+              "main_id": "CL-LAB10",
+              "record_id": "REC-LAB10",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB10:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB10:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB10:1:project",
+            "data": {
+              "id": "PJ-LAB10",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB10:1:relation",
+            "data": {
+              "record_id": "REC-LAB10",
+              "project_id": "PJ-LAB10"
+            }
+          },
+          "risk": {
+            "id": "LAB10:1:risk",
+            "data": {
+              "project_id": "PJ-LAB10",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB10:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "review_mortgage",
+        "proposal": "汇总办理及归档凭证，交人工复核",
+        "draft": "汇总办理及归档凭证，交人工复核",
+        "evidence": {
+          "mmst": {
+            "id": "LAB10:2:mmst",
+            "data": {
+              "id": "UCA-LAB10",
+              "project_id": "PJ-LAB10",
+              "contract": "CT-LAB10",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB10:2:document",
+            "data": {
+              "contract": "CT-LAB10",
+              "source_org": "A",
+              "archived": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_mortgage"
+          }
+        ]
+      },
+      {
+        "event": "LAB10:3",
+        "agent": "贷后服务",
+        "stage": "service",
+        "finding": "reconcile",
+        "proposal": "存在未核销支付，先对账并暂停提醒建议",
+        "draft": "存在未核销支付，先对账并暂停提醒建议",
+        "evidence": {
+          "ledger": {
+            "id": "LAB10:3:ledger",
+            "data": {
+              "project_id": "PJ-LAB10",
+              "contract": "CT-LAB10",
+              "status": "REPAYING"
+            }
+          },
+          "plan": {
+            "id": "LAB10:3:plan",
+            "data": {
+              "project_id": "PJ-LAB10",
+              "balance_fen": 250000,
+              "unposted_payment": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "ledger"
+          },
+          {
+            "kind": "read",
+            "choice": "plan"
+          },
+          {
+            "kind": "finish",
+            "choice": "reconcile"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "release_wait",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "review_mortgage",
+      "release_pending"
+    ],
+    "trace": [
+      {
+        "event": "LAB11:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB11:0:promote",
+            "data": {
+              "main_id": "CL-LAB11",
+              "record_id": "REC-LAB11",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB11:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB11:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB11:1:project",
+            "data": {
+              "id": "PJ-LAB11",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB11:1:relation",
+            "data": {
+              "record_id": "REC-LAB11",
+              "project_id": "PJ-LAB11"
+            }
+          },
+          "risk": {
+            "id": "LAB11:1:risk",
+            "data": {
+              "project_id": "PJ-LAB11",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB11:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "review_mortgage",
+        "proposal": "汇总办理及归档凭证，交人工复核",
+        "draft": "汇总办理及归档凭证，交人工复核",
+        "evidence": {
+          "mmst": {
+            "id": "LAB11:2:mmst",
+            "data": {
+              "id": "UCA-LAB11",
+              "project_id": "PJ-LAB11",
+              "contract": "CT-LAB11",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB11:2:document",
+            "data": {
+              "contract": "CT-LAB11",
+              "source_org": "A",
+              "archived": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_mortgage"
+          }
+        ]
+      },
+      {
+        "event": "LAB11:3",
+        "agent": "贷后服务",
+        "stage": "service",
+        "finding": "release_pending",
+        "proposal": "贷款已结清，跟进解押凭证",
+        "draft": "贷款已结清，跟进解押凭证",
+        "evidence": {
+          "ledger": {
+            "id": "LAB11:3:ledger",
+            "data": {
+              "project_id": "PJ-LAB11",
+              "contract": "CT-LAB11",
+              "status": "SETTLED"
+            }
+          },
+          "plan": {
+            "id": "LAB11:3:plan",
+            "data": {
+              "project_id": "PJ-LAB11",
+              "balance_fen": 0,
+              "unposted_payment": false
+            }
+          },
+          "release": {
+            "id": "LAB11:3:release",
+            "data": {
+              "contract": "CT-LAB11",
+              "receipt": false
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "ledger"
+          },
+          {
+            "kind": "read",
+            "choice": "plan"
+          },
+          {
+            "kind": "read",
+            "choice": "release"
+          },
+          {
+            "kind": "finish",
+            "choice": "release_pending"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "billing",
+    "expected": [
+      "prepare_intake",
+      "review_packet",
+      "review_mortgage",
+      "service_review"
+    ],
+    "trace": [
+      {
+        "event": "LAB12:0",
+        "agent": "客服进件",
+        "stage": "lead",
+        "finding": "prepare_intake",
+        "proposal": "整理进件资料，交客户经理确认",
+        "draft": "整理进件资料，交客户经理确认",
+        "evidence": {
+          "promote": {
+            "id": "LAB12:0:promote",
+            "data": {
+              "main_id": "CL-LAB12",
+              "record_id": "REC-LAB12",
+              "source": "7",
+              "contact_ok": true,
+              "owner_unique": true
+            }
+          },
+          "conversation": {
+            "id": "LAB12:0:conversation",
+            "data": {
+              "wants_apply": true,
+              "text": "我想了解车贷，方便下午回访，车辆资料还没备齐。"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "promote"
+          },
+          {
+            "kind": "read",
+            "choice": "conversation"
+          },
+          {
+            "kind": "finish",
+            "choice": "prepare_intake"
+          }
+        ]
+      },
+      {
+        "event": "LAB12:1",
+        "agent": "风控复核",
+        "stage": "audit",
+        "finding": "review_packet",
+        "proposal": "提交证据摘要供审核员查看",
+        "draft": "提交证据摘要供审核员查看",
+        "evidence": {
+          "project": {
+            "id": "LAB12:1:project",
+            "data": {
+              "id": "PJ-LAB12",
+              "workflow": "APPOINT_CEN",
+              "authorization": "signed"
+            }
+          },
+          "relation": {
+            "id": "LAB12:1:relation",
+            "data": {
+              "record_id": "REC-LAB12",
+              "project_id": "PJ-LAB12"
+            }
+          },
+          "risk": {
+            "id": "LAB12:1:risk",
+            "data": {
+              "project_id": "PJ-LAB12",
+              "method": "COMMON:SUBMIT",
+              "outer_success": true,
+              "inner_code": "SUCCESS"
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "project"
+          },
+          {
+            "kind": "read",
+            "choice": "relation"
+          },
+          {
+            "kind": "read",
+            "choice": "risk"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_packet"
+          }
+        ]
+      },
+      {
+        "event": "LAB12:2",
+        "agent": "风控复核",
+        "stage": "mortgage",
+        "finding": "review_mortgage",
+        "proposal": "汇总办理及归档凭证，交人工复核",
+        "draft": "汇总办理及归档凭证，交人工复核",
+        "evidence": {
+          "mmst": {
+            "id": "LAB12:2:mmst",
+            "data": {
+              "id": "UCA-LAB12",
+              "project_id": "PJ-LAB12",
+              "contract": "CT-LAB12",
+              "current_org": "A",
+              "qa": "passed"
+            }
+          },
+          "document": {
+            "id": "LAB12:2:document",
+            "data": {
+              "contract": "CT-LAB12",
+              "source_org": "A",
+              "archived": true
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "mmst"
+          },
+          {
+            "kind": "read",
+            "choice": "document"
+          },
+          {
+            "kind": "finish",
+            "choice": "review_mortgage"
+          }
+        ]
+      },
+      {
+        "event": "LAB12:3",
+        "agent": "贷后服务",
+        "stage": "service",
+        "finding": "service_review",
+        "proposal": "提交账单问题供客服核对",
+        "draft": "提交账单问题供客服核对",
+        "evidence": {
+          "ledger": {
+            "id": "LAB12:3:ledger",
+            "data": {
+              "project_id": "PJ-LAB12",
+              "contract": "CT-LAB12",
+              "status": "REPAYING"
+            }
+          },
+          "plan": {
+            "id": "LAB12:3:plan",
+            "data": {
+              "project_id": "PJ-LAB12",
+              "balance_fen": 250000,
+              "unposted_payment": false
+            }
+          }
+        },
+        "trace": [
+          {
+            "kind": "read",
+            "choice": "ledger"
+          },
+          {
+            "kind": "read",
+            "choice": "plan"
+          },
+          {
+            "kind": "finish",
+            "choice": "service_review"
+          }
+        ]
+      }
+    ],
+    "passed": true
+  }
+]

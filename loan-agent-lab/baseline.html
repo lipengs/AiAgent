@@ -1,0 +1,1142 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车贷协作实验室 · 案例回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#142e40;font:15px/1.65 "Microsoft YaHei",sans-serif}
+header{background:#12324a;color:white;padding:32px 6vw 24px}main{width:min(1120px,93%);margin:26px auto}
+h1{font-size:27px;margin:0}header p{color:#c1d6df;margin:8px 0 0}header b{color:#89e1cb}
+.case{background:white;border:1px solid #dbe4ea;border-radius:11px;margin:10px 0}
+summary{cursor:pointer;padding:15px 18px;overflow-wrap:anywhere}summary:hover{color:#136d67}
+small{color:#586c7c}strong{float:right;color:#117062}.fail{color:#ab4020}
+.card{margin:0 16px 14px;padding:15px;background:#f6f9fb;border-left:3px solid #228777}
+.card b{margin-right:12px;color:#116b61}code,pre{font:13px/1.6 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.card summary{padding:5px 0;color:#385774}pre{background:white;padding:12px;border-radius:6px}
+.card p{margin:5px 0}.title{padding:0 16px 8px;color:#506176}
+</style><header><h1>车贷协作实验室　/　案例回放</h1><p>离线规则基线 · 未调用大模型　<b>12 / 12 个场景符合预期</b>　共 34 次任务</p></header><main><p>全部为合成数据。回放程序模拟人工确认，按场景比较完整的处理代码序列。结果不衡量真实客户转化率、模型摘要质量或贷款风险。</p><details class="case" open><summary><strong>符合预期</strong> <small>01</small>　结清与解押完整回放　<small>4 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → review_mortgage → resolved</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB01:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB01:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB01&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB01&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB01:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB01:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB01:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB01&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB01:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB01&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB01&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB01:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB01&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 汇总办理及归档凭证，交人工复核<p><code>LAB01:2  /  review_mortgage</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB01:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB01&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB01&quot;,
+      &quot;contract&quot;: &quot;CT-LAB01&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB01:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB01&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_mortgage&quot;
+  }
+]</pre></details></div><div class="card"><b>贷后服务 · 贷后</b> 核对结清与解押回执后归档<p><code>LAB01:3  /  resolved</code></p><details><summary>证据</summary><pre>{
+  &quot;ledger&quot;: {
+    &quot;id&quot;: &quot;LAB01:3:ledger&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB01&quot;,
+      &quot;contract&quot;: &quot;CT-LAB01&quot;,
+      &quot;status&quot;: &quot;SETTLED&quot;
+    }
+  },
+  &quot;plan&quot;: {
+    &quot;id&quot;: &quot;LAB01:3:plan&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB01&quot;,
+      &quot;balance_fen&quot;: 0,
+      &quot;unposted_payment&quot;: false
+    }
+  },
+  &quot;release&quot;: {
+    &quot;id&quot;: &quot;LAB01:3:release&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB01&quot;,
+      &quot;receipt&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;ledger&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;plan&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;release&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;resolved&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>02</small>　客户明确拒绝联系　<small>1 个节点</small></summary><div class="title">预期路径　<code>stop_contact</code></div><div class="card"><b>客服进件 · 进件</b> 记录拒绝联系，停止跟进<p><code>LAB02:0  /  stop_contact</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB02:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB02&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB02&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: false,
+      &quot;owner_unique&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;stop_contact&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>03</small>　线索经理归属冲突　<small>1 个节点</small></summary><div class="title">预期路径　<code>verify_owner</code></div><div class="card"><b>客服进件 · 进件</b> 核实线索归属，避免多人跟进<p><code>LAB03:0  /  verify_owner</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB03:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB03&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB03&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: false
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;verify_owner&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>04</small>　授权签章未完成　<small>2 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → authorization</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB04:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB04:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB04&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB04&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB04:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 核查授权签章状态<p><code>LAB04:1  /  authorization</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB04:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB04&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;pending&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;authorization&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>05</small>　项目未关联原线索　<small>2 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → link_missing</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB05:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB05:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB05&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB05&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB05:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 核查项目与线索关系及客户消息<p><code>LAB05:1  /  link_missing</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB05:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB05&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB05:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB05&quot;,
+      &quot;project_id&quot;: null
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;link_missing&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>06</small>　规则接口内层报错　<small>2 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → rule_unknown</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB06:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB06:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB06&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB06&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB06:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 规则结果不可用，转人工复核<p><code>LAB06:1  /  rule_unknown</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB06:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB06&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB06:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB06&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB06&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB06:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB06&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;ERROR&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;rule_unknown&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>07</small>　改派后仍收到原机构回传　<small>3 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → reassigned</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB07:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB07:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB07&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB07&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB07:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB07:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB07:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB07&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB07:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB07&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB07&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB07:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB07&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 机构已改派，核查回传对应的申请<p><code>LAB07:2  /  reassigned</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB07:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB07&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB07&quot;,
+      &quot;contract&quot;: &quot;CT-LAB07&quot;,
+      &quot;current_org&quot;: &quot;B&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB07:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB07&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  },
+  &quot;dispatch&quot;: {
+    &quot;id&quot;: &quot;LAB07:2:dispatch&quot;,
+    &quot;data&quot;: {
+      &quot;uca_id&quot;: &quot;UCA-LAB07&quot;,
+      &quot;changed&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;dispatch&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;reassigned&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>08</small>　质检通过但证明未归档　<small>3 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → file_pending</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB08:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB08:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB08&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB08&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB08:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB08:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB08:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB08&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB08:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB08&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB08&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB08:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB08&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 核查抵押附件下载及补件记录<p><code>LAB08:2  /  file_pending</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB08:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB08&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB08&quot;,
+      &quot;contract&quot;: &quot;CT-LAB08&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB08:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB08&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: false
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;file_pending&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>09</small>　部分放款与渠道反馈不一致　<small>4 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → review_mortgage → partial</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB09:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB09:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB09&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB09&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB09:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB09:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB09:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB09&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB09:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB09&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB09&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB09:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB09&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 汇总办理及归档凭证，交人工复核<p><code>LAB09:2  /  review_mortgage</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB09:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB09&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB09&quot;,
+      &quot;contract&quot;: &quot;CT-LAB09&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB09:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB09&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_mortgage&quot;
+  }
+]</pre></details></div><div class="card"><b>贷后服务 · 贷后</b> 仅部分放款，核对资金流水<p><code>LAB09:3  /  partial</code></p><details><summary>证据</summary><pre>{
+  &quot;ledger&quot;: {
+    &quot;id&quot;: &quot;LAB09:3:ledger&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB09&quot;,
+      &quot;contract&quot;: &quot;CT-LAB09&quot;,
+      &quot;status&quot;: &quot;PART_LEND&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;ledger&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;partial&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>10</small>　客户已付款待核销　<small>4 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → review_mortgage → reconcile</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB10:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB10:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB10&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB10&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB10:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB10:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB10:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB10&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB10:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB10&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB10&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB10:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB10&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 汇总办理及归档凭证，交人工复核<p><code>LAB10:2  /  review_mortgage</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB10:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB10&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB10&quot;,
+      &quot;contract&quot;: &quot;CT-LAB10&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB10:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB10&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_mortgage&quot;
+  }
+]</pre></details></div><div class="card"><b>贷后服务 · 贷后</b> 存在未核销支付，先对账并暂停提醒建议<p><code>LAB10:3  /  reconcile</code></p><details><summary>证据</summary><pre>{
+  &quot;ledger&quot;: {
+    &quot;id&quot;: &quot;LAB10:3:ledger&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB10&quot;,
+      &quot;contract&quot;: &quot;CT-LAB10&quot;,
+      &quot;status&quot;: &quot;REPAYING&quot;
+    }
+  },
+  &quot;plan&quot;: {
+    &quot;id&quot;: &quot;LAB10:3:plan&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB10&quot;,
+      &quot;balance_fen&quot;: 250000,
+      &quot;unposted_payment&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;ledger&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;plan&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;reconcile&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>11</small>　贷款已结清但未收到解押回执　<small>4 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → review_mortgage → release_pending</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB11:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB11:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB11&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB11&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB11:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB11:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB11:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB11&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB11:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB11&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB11&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB11:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB11&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 汇总办理及归档凭证，交人工复核<p><code>LAB11:2  /  review_mortgage</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB11:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB11&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB11&quot;,
+      &quot;contract&quot;: &quot;CT-LAB11&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB11:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB11&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_mortgage&quot;
+  }
+]</pre></details></div><div class="card"><b>贷后服务 · 贷后</b> 贷款已结清，跟进解押凭证<p><code>LAB11:3  /  release_pending</code></p><details><summary>证据</summary><pre>{
+  &quot;ledger&quot;: {
+    &quot;id&quot;: &quot;LAB11:3:ledger&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB11&quot;,
+      &quot;contract&quot;: &quot;CT-LAB11&quot;,
+      &quot;status&quot;: &quot;SETTLED&quot;
+    }
+  },
+  &quot;plan&quot;: {
+    &quot;id&quot;: &quot;LAB11:3:plan&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB11&quot;,
+      &quot;balance_fen&quot;: 0,
+      &quot;unposted_payment&quot;: false
+    }
+  },
+  &quot;release&quot;: {
+    &quot;id&quot;: &quot;LAB11:3:release&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB11&quot;,
+      &quot;receipt&quot;: false
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;ledger&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;plan&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;release&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;release_pending&quot;
+  }
+]</pre></details></div></details><details class="case" ><summary><strong>符合预期</strong> <small>12</small>　进行中的账单咨询　<small>4 个节点</small></summary><div class="title">预期路径　<code>prepare_intake → review_packet → review_mortgage → service_review</code></div><div class="card"><b>客服进件 · 进件</b> 整理进件资料，交客户经理确认<p><code>LAB12:0  /  prepare_intake</code></p><details><summary>证据</summary><pre>{
+  &quot;promote&quot;: {
+    &quot;id&quot;: &quot;LAB12:0:promote&quot;,
+    &quot;data&quot;: {
+      &quot;main_id&quot;: &quot;CL-LAB12&quot;,
+      &quot;record_id&quot;: &quot;REC-LAB12&quot;,
+      &quot;source&quot;: &quot;7&quot;,
+      &quot;contact_ok&quot;: true,
+      &quot;owner_unique&quot;: true
+    }
+  },
+  &quot;conversation&quot;: {
+    &quot;id&quot;: &quot;LAB12:0:conversation&quot;,
+    &quot;data&quot;: {
+      &quot;wants_apply&quot;: true,
+      &quot;text&quot;: &quot;我想了解车贷，方便下午回访，车辆资料还没备齐。&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;promote&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;conversation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;prepare_intake&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 预审</b> 提交证据摘要供审核员查看<p><code>LAB12:1  /  review_packet</code></p><details><summary>证据</summary><pre>{
+  &quot;project&quot;: {
+    &quot;id&quot;: &quot;LAB12:1:project&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;PJ-LAB12&quot;,
+      &quot;workflow&quot;: &quot;APPOINT_CEN&quot;,
+      &quot;authorization&quot;: &quot;signed&quot;
+    }
+  },
+  &quot;relation&quot;: {
+    &quot;id&quot;: &quot;LAB12:1:relation&quot;,
+    &quot;data&quot;: {
+      &quot;record_id&quot;: &quot;REC-LAB12&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB12&quot;
+    }
+  },
+  &quot;risk&quot;: {
+    &quot;id&quot;: &quot;LAB12:1:risk&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB12&quot;,
+      &quot;method&quot;: &quot;COMMON:SUBMIT&quot;,
+      &quot;outer_success&quot;: true,
+      &quot;inner_code&quot;: &quot;SUCCESS&quot;
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;project&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;relation&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;risk&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_packet&quot;
+  }
+]</pre></details></div><div class="card"><b>风控复核 · 办抵</b> 汇总办理及归档凭证，交人工复核<p><code>LAB12:2  /  review_mortgage</code></p><details><summary>证据</summary><pre>{
+  &quot;mmst&quot;: {
+    &quot;id&quot;: &quot;LAB12:2:mmst&quot;,
+    &quot;data&quot;: {
+      &quot;id&quot;: &quot;UCA-LAB12&quot;,
+      &quot;project_id&quot;: &quot;PJ-LAB12&quot;,
+      &quot;contract&quot;: &quot;CT-LAB12&quot;,
+      &quot;current_org&quot;: &quot;A&quot;,
+      &quot;qa&quot;: &quot;passed&quot;
+    }
+  },
+  &quot;document&quot;: {
+    &quot;id&quot;: &quot;LAB12:2:document&quot;,
+    &quot;data&quot;: {
+      &quot;contract&quot;: &quot;CT-LAB12&quot;,
+      &quot;source_org&quot;: &quot;A&quot;,
+      &quot;archived&quot;: true
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;mmst&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;document&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;review_mortgage&quot;
+  }
+]</pre></details></div><div class="card"><b>贷后服务 · 贷后</b> 提交账单问题供客服核对<p><code>LAB12:3  /  service_review</code></p><details><summary>证据</summary><pre>{
+  &quot;ledger&quot;: {
+    &quot;id&quot;: &quot;LAB12:3:ledger&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB12&quot;,
+      &quot;contract&quot;: &quot;CT-LAB12&quot;,
+      &quot;status&quot;: &quot;REPAYING&quot;
+    }
+  },
+  &quot;plan&quot;: {
+    &quot;id&quot;: &quot;LAB12:3:plan&quot;,
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PJ-LAB12&quot;,
+      &quot;balance_fen&quot;: 250000,
+      &quot;unposted_payment&quot;: false
+    }
+  }
+}</pre></details><details><summary>工具与校验轨迹</summary><pre>[
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;ledger&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;read&quot;,
+    &quot;choice&quot;: &quot;plan&quot;
+  },
+  {
+    &quot;kind&quot;: &quot;finish&quot;,
+    &quot;choice&quot;: &quot;service_review&quot;
+  }
+]</pre></details></div></details></main></html>
