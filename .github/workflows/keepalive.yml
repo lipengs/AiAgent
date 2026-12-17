@@ -1,0 +1,16 @@
+name: Keep sync alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger sync
+        run: |
+          curl -sS --max-time 120 -X POST "https://github-feishu-sync.app.workbuddy.host/sync?sharecode=D566FCL5MP"
+          echo ""
+          curl -sS --max-time 30 "https://github-feishu-sync.app.workbuddy.host/health?sharecode=D566FCL5MP"
