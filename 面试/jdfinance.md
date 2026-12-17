@@ -472,3 +472,73 @@ def is_valid_rule(s: str):
 - 防御：空串、深层嵌套（限制 depth ≤ 100）、超长输入、连续运算符（如 `a++b`）全部拒绝。
 - 若要支持乘除/比较运算，按优先级分层扩写文法（expr → term → factor），本质不变。
 - 生产环境可用"白名单文法 + AST 校验"替代 eval，绝不能直接 `eval()` 用户输入。
+
+---
+
+## 八、扩展补充：CI/CD（Agent 项目工程化）
+
+### 16. AI Agent 项目的 CI/CD 怎么做，和传统后端有什么不同
+
+**核心差异：Agent 的"线上行为"由三类产物共同决定——代码、Prompt、模型（含检索索引/知识库版本）。后两者不改代码也能改变线上效果，所以必须一起进流水线、一起版本化、一起回滚。**
+
+**流水线分层**：
+
+| 阶段 | 内容 | 常用工具 | 时长目标 |
+|---|---|---|---|
+| 静态检查 | lint、类型检查、工具 schema 可导入性校验 | ruff / mypy / eslint / Checkstyle | 秒级 |
+| 单测 | 工具函数、解析器、状态机、幂等逻辑 | pytest / JUnit | 分钟级 |
+| 构建 | 镜像分层构建、依赖锁定、SBOM、漏洞扫描 | Docker Buildx / Maven / **Trivy** / **Snyk** / gitleaks | 分钟级 |
+| **评测门禁（核心）** | 跑离线评测集，指标对比基线 | **promptfoo**、**DeepEval**、**RAGAS**、LangSmith / LangFuse、自建 eval runner | 十分钟级 |
+| 部署 | 蓝绿 / 金丝雀，按比例放量 | **Argo CD / Argo Rollouts**、K8s、GitHub Actions / GitLab CI / Jenkins | — |
+| 发布后观测 | 对比 P95、错误率、token 成本、负反馈率，异常自动暂停 | Prometheus + Grafana + LangFuse | 持续 |
+
+**评测门禁（必须阻断的条件示例）**：
+
+- 违规率 > 0（金融场景一票否决）
+- 幻觉率、工具误调用率高于基线 + 阈值
+- 检索 Recall@K 下降超过 2 个点
+- 核心用例通过率下降
+- 评测时固定 `temperature=0`、固定模型版本、固定随机种子，保证可比；LLM-as-judge 需人工抽检校准。
+
+**关键工程实践**：
+
+1. **Prompt 版本化**：prompt 以文件形式进 Git（或 LangSmith Prompt Hub / promptfoo 管理），变更走 PR Review + 评测门禁；禁止直接在数据库改生产 prompt。
+2. **模型版本固定**：pin 到具体 model id/version，供应商升级或换模型必须重跑评测再切，不能"自动跟随最新版"。
+3. **知识库/索引版本化**：构建新索引写入新物理索引，然后用 **ES index alias 原子切换**；回滚切回旧 alias，避免全量重建期间不可用。
+4. **配置与密钥**：secrets 用 Vault / K8s Secret / CI 变量，仓库只存 `.env.example`；环境分 dev / staging / prod。
+5. **数据与记忆 schema 兼容**：DB/记忆表用 expand-contract 迁移（先加字段 → 双写 → 切读 → 删旧），保证可回滚。
+6. **发布回滚**：release 版本绑定"镜像 tag + prompt 版本 + 模型版本 + 索引版本"四元组，回滚一键切回。
+7. **数据闭环**：线上 bad case 自动落库成候选评测样本，人工审核后进回归集，实现"线上问题 → 评测集 → 门禁"闭环。
+
+**最小可用流水线示意（GitHub Actions 精简版）**：
+
+```yaml
+name: agent-ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install uv && uv sync
+      - run: ruff check . && mypy app
+      - run: pytest -q
+  eval-gate:            # 只有评测通过才允许构建生产镜像
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: python evals/run_eval.py --baseline evals/baseline.json
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      - run: python evals/check_gate.py   # 违规率>0 / 指标下降则 exit 1
+```
+
+### 17. Prompt / 模型 / 知识库变更怎么做灰度和回滚
+
+1. **配置中心/开关**：用 Apollo、Nacos、LaunchDarkly 或自研 feature flag，按 `user_id / 租户 / 渠道 / 百分比` 切流，prompt 版本作为配置项下发。
+2. **金丝雀**：1% → 5% → 20% → 50% → 100%，每档观察 15~30 分钟，指标异常自动回滚（Argo Rollouts 的 AnalysisTemplate 可自动判定）。
+3. **影子双跑**：新版本不对外返回，只抽样双跑对比输出（一致性、合规、延迟），重点看"答案差异率"。
+4. **知识库回滚**：alias 切回旧索引即可秒级回滚；旧索引保留 N 天再删除。
+5. **模型回滚**：模型路由层维护 primary/fallback，配置化切换；保留上一版本可用端点。
+6. **回滚演练**：把回滚脚本纳入流水线并定期演练，避免真出事时"回滚不可用"。
+7. **审计**：每次变更记录变更人、评测报告、发布比例、回滚原因，满足金融合规审计要求。
