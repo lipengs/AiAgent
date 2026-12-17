@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>车贷审单助手 · 普通单回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152d40;background:#eff3f6;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#112d41;color:white}main,header>div{max-width:1220px;margin:auto;padding:20px 30px}.row,header>div{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header small{color:#b2cad7}header strong{font-size:18px}small,.sub{font-size:13px;color:#556e80}h1{font-size:24px;margin:0 0 3px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}p{margin:8px 0}button,select,textarea{font:inherit;color:inherit;border:1px solid #c6d4dd;border-radius:7px;background:white;padding:7px 13px}button,select{cursor:pointer}button:hover{border-color:#137769;color:#116d62}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f6bd58}.primary{background:#066c60;color:white;border-color:#066c60}.primary:hover{background:#075449;color:white}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:19px 0}nav button{padding:11px 3px;font-size:14px}nav button[aria-current=true]{background:#173e55;border-color:#173e55;color:white}section,aside{background:white;border:1px solid #dae3e9;border-radius:12px;padding:23px;min-width:0}.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:18px}.tag{font-size:12px;display:inline-block;padding:2px 9px;border-radius:5px;color:#116658;background:#e1f4ef}.warn{color:#945010;background:#fff1d9}.box{background:#f3f7fa;padding:14px 16px;border-radius:8px;margin:14px 0}.flag{border-left:3px solid #128175;padding:11px 15px;background:#edf8f5;margin:15px 0}.hold{background:#fff7e8;border-color:#ce8220}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid #eaf0f4}dt{color:#526c7e}dd{font-weight:600;text-align:right;margin:0}textarea{width:100%;display:block;resize:vertical;font-size:14px;min-height:110px;padding:10px}details{margin:18px 0 4px;font-size:13px;color:#526c7e}summary{cursor:pointer}footer{padding:15px 0 6px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}label{font-size:14px}aside h2{display:flex;justify-content:space-between;align-items:center;gap:8px}.big{font-size:25px;color:#09695e}#hint{flex:1;min-width:150px}button small{color:inherit}#remember{white-space:pre-wrap;overflow-wrap:anywhere}li{margin-bottom:6px}ol{padding-left:21px}
+@media(max-width:790px){.grid{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}main,header>div{padding:15px}section,aside{padding:17px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><strong>车贷审单助手　<small>业务回放</small></strong><small>合成数据　/　离线规则演示　/　只生成草稿</small></div></header>
+<main>
+<div class="row"><div><h1>陈先生 · 普通车辆抵押申请</h1><div class="sub">DEMO-016　·　展业线索　·　申请 80,000 元　·　12 期</div></div>
+<label>证据情景　<select id="mode"><option value="normal">普通单 · 资料齐全</option><option value="missing">征信报告未返回</option><option value="unclear">电核记录缺少时间范围</option></select></label></div>
+<nav id="tabs" aria-label="复核步骤"></nav>
+<div class="grid"><section id="source"></section><aside id="output" aria-live="polite"></aside></div>
+<footer><small id="hint"></small><button id="reset">重置</button><button id="prev">上一步</button><button class="primary" id="next">下一步</button></footer>
+<div class="sub">页面字段参考现有 CRM。顺序、客户、证据、角色交接与数值为演示设定。切换情景会清空本次编辑。页面不访问业务接口，不保存个人数据。</div>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const steps=['受理与资料','征信与电核','成数与金额','审核交接']
+let page=0, role=0, confirmed=false, resolved=false, edited={}, pct=70
+const fmt=n=>n.toLocaleString('zh-CN')
+const rows=list=>'<dl>'+list.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
+const title=(s,id)=>'<h2>'+s+'</h2><small>'+id+'</small>'
+const detail=(s,text)=>'<details><summary>'+s+'</summary>'+text+'</details>'
+const panel=(label,msg,body,hold=false)=>'<h2>Agent 复核 <span class="tag '+(hold?'warn':'')+'">'+label+'</span></h2><div class="flag '+(hold?'hold':'')+'"><strong>'+msg+'</strong></div>'+body
+const field=(id,label,value)=>'<h3><label for="'+id+'">'+label+'</label></h3><textarea id="'+id+'" maxlength="500"></textarea>'
+function bind(id,txt){
+ const f=el(id);f.value=edited[id]??txt
+ f.oninput=()=>{edited[id]=f.value;if(!role)confirmed=false;if(el("handoff"))el("handoff").disabled=!el("audit").value.trim()}
+}
+function reset(){role=0;confirmed=false;resolved=false;edited={};pct=70;page=el('mode').value==='normal'?0:1;render()}
+function render(){
+ const mode=el('mode').value,missing=mode==='missing'&&!resolved,unclear=mode==='unclear'&&!resolved
+ const hold=missing||unclear||pct>72
+ const amount=Math.floor(120000*pct/100/1000)*1000
+ const ratio=(pct/10).toFixed(1)
+ const money='按资金方车辆评估价 120,000 元、审批成数 '+ratio+' 成，页面授信试算为 '+fmt(amount)+' 元。'
+ const statement=unclear?'我没有逾期。':'我近一年没有逾期。'
+ let l='',r=''
+ el('tabs').innerHTML=steps.map((s,i)=>'<button aria-current="'+(i===page)+'" data-page="'+i+'">0'+(i+1)+'　'+s+'</button>').join('')
+ el('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{page=Number(b.dataset.page);render()})
+ el('prev').disabled=page===0;el('next').hidden=page===3
+ el('next').textContent=page===2?'查看交接草稿 →':'下一步 →'
+ el('hint').textContent='第 '+(page+1)+' / 4 步　'+(confirmed?'审核草稿已确认，可查看审批岗视角':hold?'本例有待核项，可浏览其他步骤，交接暂缓':'可逐步查看证据和交接草稿')
+ if(page===0){
+ l=title('融资申请信息','E01　申请快照 · 09:10')+rows([['融资用途','经营周转'],['融资类型','首笔 · 非追加贷'],['是否共同融资','否'],['授权及项目关联','本单已核对']])+'<h3>车辆与文档资料</h3><small>E02　登记证 OCR 与录单资料 · 09:12</small>'+rows([['过户次数','均为 1 次'],['抵押次数','均为 0 次'],['补证次数','均为 0 次'],['系统提示','未见待处理提示']])
+ r=panel('资料核对','本单申请 8 万元，期限 12 期。','<p>申请用途为经营周转。登记证识别结果与录单记录的三项次数一致。</p><h3>审核员接下来查看</h3><p>打开风险评估报告，核对逾期记录与电核原话的时间范围。只有出现差异时再查相应明细。</p><div class="box">OCR 一致仅说明所列字段相符，不能证明车辆权属或抵押办理结果。</div>')+detail('查看证据来源','E01　融资申请信息、授权快照<br>E02　车辆信息、登记证 OCR 比对、系统提示')
+ }else if(page===1){
+ l=title('风险评估报告 · 征信报告简视','E03　主借人 · '+(missing?'等待返回':'报告快照 · 09:18'))+(missing?'<p class="flag hold">未返回本次申请的报告，指标暂不可用。</p>':rows([['总逾期次数','1 次'],['近 12 月逾期次数','0 次'],['近 6 月逾期次数','0 次'],['当前逾期账户数','0 户']]))+'<h3>核验信息 · 已有电核记录</h3><small>E04　主借人 · 09:25</small><div class="box">“'+statement+'这次申请 8 万，做经营周转。”</div><small>演示使用已有记录，没有发起外呼。</small>'
+ r=missing?panel('等待报告','无法核实近一年逾期情况。','<p>保留客户原话，向审核岗提示查询本次授权对应的报告回执。缺失值不能记为零。</p><button id="resolve">模拟报告回传</button>',true):unclear?panel('核对口径','“没有逾期”缺少时间范围。','<p>总逾期 1 次，近 12 月为 0 次。建议先回听原录音，核对客户说的是近一年还是全部历史，不据此认定虚假陈述。</p><button id="resolve">模拟回听确认指近一年</button>',true):panel('口径一致','历史 1 次和近一年 0 次可以同时成立。','<p>客户说的是近一年。E03 的近 12 月字段与 E04 陈述一致。历史累计仍保留 1 次，不能写成“从未逾期”。</p><div class="box">本项无需因时间范围不同而重复电核。未取得账户明细，不推断逾期发生月份及原因。</div>')
+ r+=detail('查看证据来源','E03　总逾期次数 overdueCount、近 12 月 last12OverdueCount、当前逾期账户 currentOverdueAccNum<br>E04　核验信息 callReviewRecord')
+ }else if(page===2){
+ l=title('授信信息与资方提示','E05　审核页数值 · 本地试算')+rows([['申请金额','80,000 元'],['资金方车辆评估价','120,000 元'],['策略成数','7.0 成'],['资方限制最大审批成数','7.2 成']])+'<div class="row box"><label for="ratio">模拟审批成数</label><select id="ratio">'+[65,68,70,72,73].map(n=>'<option value="'+n+'" '+(n===pct?'selected':'')+'>'+(n/10).toFixed(1)+' 成</option>').join('')+'</select></div><small>页面授信试算 · 向下取整千元</small><div class="big">'+fmt(amount)+' 元</div>'
+ const gap=amount-80000
+ r=panel(pct>72?'超过上限':'金额口径',pct>72?'模拟输入超出本例资方上限。':gap>0?'页面试算比申请金额多 '+fmt(gap)+' 元。':gap<0?'页面试算比申请金额少 '+fmt(-gap)+' 元。':'页面试算与申请金额一致。','<p>120,000 × '+ratio+' ÷ 10 = '+fmt(1200*pct)+' 元，向下取整千元后为 '+fmt(amount)+' 元。</p><div class="box">'+(pct>72?'本例暂缓交接，需审核员核实成数。':'这里只核对页面金额。签约额与实际放款额需要各自的业务记录，不能据此向客户承诺。')+'</div><p>切换成数可观察试算变化。选择不同数值会清除旧草稿和确认状态。</p>',pct>72)+detail('查看证据来源','E01　申请金额<br>E05　carPrice、approvalPercent、strategyPercent、maxFundSideApprovePercent、bkbCreditAmt')
+ }else{
+ l=title('交接证据清单','仅在当前页面临时保存')+rows([['E01 · 申请','80,000 元 / 12 期'],['E02 · 登记证','三项次数相符'],['E03 · 征信',missing?'未返回':'近 12 月 0 次'],['E04 · 客户陈述',unclear?'时间待核':'近一年无逾期'],['E05 · 授信试算',fmt(amount)+' 元']])+'<p class="sub">本例由审核岗整理事实，审批岗另行复核。任何意见均为可编辑草稿。</p>'
+ if(hold){r=panel('暂缓交接','先处理待核项。','<p>'+(missing?'报告未回，无法验证客户陈述。':unclear?'请核实电核陈述的时间范围。':'输入成数超过资方上限，需核实记录。')+'</p><button id="back">返回对应步骤</button>',true)}
+ else if(!role){
+ r='<h2>审核岗 <span class="tag">CHECK</span></h2>'+field('audit','审核意见草稿')+field('note','审核笔记 · 内部留存')+'<p class="sub">“由谁审批”由审核员在业务系统选择。这里只模拟交接给人工审批岗。</p><button class="primary" id="handoff">确认草稿，查看审批岗视角</button>'
+ }else{
+ l+='<h3>已确认的审核意见</h3><div class="box" id="remember"></div>'
+ r='<h2>审批岗 <span class="tag">APPROVE</span></h2>'+field('high','客户亮点')+field('risk','客户风险点')+field('opinion','审批意见草稿')+'<p class="sub">仅供人工核对，未执行审批或回写。</p><button id="revise">回到审核岗修改</button>'
+ }
+ }
+ el('source').innerHTML=l;el('output').innerHTML=r
+ if(el('resolve'))el('resolve').onclick=()=>{resolved=true;render()}
+ if(el('ratio'))el('ratio').onchange=e=>{pct=Number(e.target.value);role=0;confirmed=false;edited={};render();el('ratio').focus()}
+ if(el('back'))el('back').onclick=()=>{page=missing||unclear?1:2;render()}
+ if(el('audit')){
+ bind('audit','申请经营周转 80,000 元，12 期。登记证三项次数与录单一致。客户陈述近一年无逾期，与报告近 12 月记录一致。历史累计逾期 1 次。')
+ bind('note',money+' 该值仅作页面复核，未核实签约及放款。')
+ el('handoff').disabled=!el('audit').value.trim()
+ el('handoff').onclick=()=>{edited.audit=el('audit').value;edited.note=el('note').value;role=1;confirmed=true;render()}
+ }
+ if(el('remember')){
+ el('remember').textContent=edited.audit
+ bind('high','本次融资用途与电核陈述一致。征信近 12 月逾期 0 次，当前逾期账户 0 户。')
+ bind('risk','历史累计逾期 1 次，简视未提供该笔发生月份及原因。')
+ bind('opinion',money+' 申请额为 80,000 元。请结合原始资料及当前政策人工复核。')
+ el('revise').onclick=()=>{role=0;confirmed=false;delete edited.high;delete edited.risk;delete edited.opinion;render()}
+ }
+}
+el('mode').onchange=reset;el('reset').onclick=()=>{el('mode').value='normal';reset()}
+el('next').onclick=()=>{page=Math.min(3,page+1);render()};el('prev').onclick=()=>{page=Math.max(0,page-1);render()}
+render()
+</script></body></html>
