@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九目视光 · 一期录单入口演示</title>
+<style>
+:root{
+  --ink:#16211E; --bg:#F6F4EF; --card:#fff; --accent:#0D5C4E; --accent2:#B4762A;
+  --rule:#E3DFD5; --muted:#6B7A75; --warn:#B4553A;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;
+  padding:0 22px;height:56px;background:#fff;border-bottom:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:.02em}
+.brand span{color:var(--accent2);font-weight:600}
+.switch{display:flex;gap:4px;margin-left:8px;background:#EFEDE6;border-radius:8px;padding:4px}
+.switch a{padding:5px 14px;border-radius:6px;font-size:13px;color:var(--muted)}
+.switch a.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.who{margin-left:auto;font-size:13px;color:var(--muted)}
+.who b{color:var(--ink)}
+
+.shell{display:flex;align-items:flex-start}
+.side{width:186px;flex:0 0 186px;padding:18px 12px;position:sticky;top:56px}
+.side .t{font-size:11px;letter-spacing:.12em;color:var(--muted);padding:0 10px;margin:14px 0 6px}
+.side a{display:block;padding:8px 10px;border-radius:7px;font-size:13.5px;color:#3B4A45;margin-bottom:2px}
+.side a:hover{background:#ECEAE3}
+.side a.on{background:var(--accent);color:#fff;font-weight:600}
+.main{flex:1;min-width:0;max-width:1180px;padding:20px 26px 60px}
+@media(max-width:900px){.side{display:none}.main{padding:14px}}
+
+h1{font-size:22px;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.crumb a{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.phead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.phead h2{font-size:14px;margin:0}
+.phead .right{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;
+  padding:7px 14px;font-size:13px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.amber{background:var(--accent2);border-color:var(--accent2)}
+.btn[disabled]{background:#C9CFCB;border-color:#C9CFCB;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:12px}
+.searchbar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.searchbar input{flex:1;height:36px;border:1px solid var(--rule);border-radius:7px;padding:0 12px;background:#FCFBF8}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;background:#FAF9F5;
+  padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #EFECE4;vertical-align:middle}
+tr:hover td{background:#FCFBF7}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11.5px;border:1px solid var(--rule);color:var(--muted)}
+.tag.g{color:#0D5C4E;border-color:rgba(13,92,78,.3);background:rgba(13,92,78,.06)}
+.tag.a{color:#96601E;border-color:rgba(180,118,42,.35);background:rgba(180,118,42,.1)}
+.tag.r{color:#A43F2A;border-color:rgba(164,63,42,.3);background:rgba(164,63,42,.07)}
+
+.todo{list-style:none;margin:0;padding:10px 16px 14px}
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #EEEAE1;font-size:13px}
+.todo li:last-child{border-bottom:0}
+.todo .n{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#fff;background:var(--accent2);
+  border-radius:20px;min-width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
+.todo small{display:block;color:var(--muted);font-size:12px}
+
+form{padding:16px}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:10px;margin-bottom:14px}
+.block .bh{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--rule);
+  font-size:13px;font-weight:700;color:var(--accent)}
+.block .bh .opt{font-weight:400;color:var(--muted);font-size:12px;margin-left:auto}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;padding:16px}
+.fields.c2{grid-template-columns:repeat(2,1fr)}
+.fields.c1{grid-template-columns:1fr}
+@media(max-width:820px){.fields,.fields.c2{grid-template-columns:1fr}}
+.f label{display:block;font-size:12.5px;color:#3B4A45;margin-bottom:5px}
+.f label.req::after{content:" *";color:var(--warn)}
+.f input,.f select,.f textarea{width:100%;height:36px;border:1px solid var(--rule);border-radius:7px;
+  padding:0 10px;background:#fff;outline:none}
+.f textarea{height:72px;padding:8px 10px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,92,78,.08)}
+.f .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+.f .ro{background:#F6F5F1;color:#55635E}
+.unit{position:relative}
+.unit input{padding-right:38px}
+.unit i{position:absolute;right:10px;top:9px;font-style:normal;font-size:11.5px;color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+.chip{border:1px solid var(--rule);background:#fff;border-radius:20px;padding:5px 13px;font-size:12.5px;cursor:pointer;color:#3B4A45}
+.chip.on{background:rgba(13,92,78,.08);border-color:rgba(13,92,78,.45);color:var(--accent);font-weight:600}
+.chip.warn.on{background:rgba(180,118,42,.12);border-color:rgba(180,118,42,.5);color:#8A5817}
+
+.actions{display:flex;gap:10px;align-items:center;padding:4px 0 0}
+.actions .note{font-size:12px;color:var(--muted);margin-left:auto}
+
+.patientbar{display:flex;flex-wrap:wrap;gap:22px;align-items:center;background:#0D5C4E;color:#fff;
+  border-radius:10px;padding:13px 18px;margin-bottom:14px}
+.patientbar b{font-size:16px}
+.patientbar .k{font-size:11px;color:rgba(255,255,255,.62);display:block}
+.patientbar .v{font-size:13.5px}
+.patientbar .last{margin-left:auto;display:flex;gap:22px;text-align:right}
+.patientbar .last .v{font-family:ui-monospace,Consolas,monospace}
+
+.clinic .f input,.clinic .f select{height:44px;font-size:15px}
+.clinic .f label{font-size:13px}
+.clinic .fields{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1000px){.clinic .fields{grid-template-columns:repeat(2,1fr)}}
+
+.steps{list-style:none;margin:0;padding:12px 16px;font-size:12.5px}
+.steps li{display:flex;gap:10px;align-items:center;padding:7px 0}
+.steps .dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;
+  font-size:10px;color:var(--muted);flex:0 0 18px}
+.steps .done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.steps .now .dot{border-color:var(--accent2);color:var(--accent2);font-weight:700}
+.steps .who2{margin-left:auto;color:var(--muted);font-size:11.5px}
+
+.params{width:100%;font-size:12.5px}
+.params th,.params td{padding:8px 10px;text-align:center}
+.params th:first-child,.params td:first-child{text-align:left}
+.params td b{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:#16211E;color:#fff;border-radius:9px;padding:10px 18px;font-size:13px;
+  transition:.25s;pointer-events:none;z-index:50;max-width:80vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.hide{display:none!important}
+.legend{font-size:12px;color:var(--muted);padding:0 16px 12px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">九目视光 <span>· 一期录单演示</span></div>
+  <nav class="switch">
+    <a href="#/desk" id="sw-desk">前台工作台</a>
+    <a href="#/clinic" id="sw-clinic">诊室工作台</a>
+  </nav>
+  <div class="who">当前：<b>张敏</b>（前台）　演示数据，不写库</div>
+</header>
+
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main">
+
+  <!-- ============ 前台工作台 ============ -->
+  <section class="screen" id="s-desk">
+    <h1>今日工作台</h1>
+    <p class="sub">2026-12-16 周三 · 预约 11 人 · 未到 2 · 待核单 4 · 待通知 3 · 待回电 5</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="searchbar">
+          <input placeholder="本号 / 旧号 / 姓名 / 手机 / 医院原单号">
+          <button class="btn ghost" onclick="go('#/desk/patient')">新建档案</button>
+          <button class="btn ghost" onclick="go('#/desk/appointment')">新建预约</button>
+          <button class="btn" onclick="go('#/desk/order')">新建订单</button>
+        </div>
+        <div class="phead">
+          <h2>今日预约</h2>
+          <div class="right">
+            <span class="tag g">已到 5</span><span class="tag a">未到 2</span><span class="tag r">取消 1</span>
+          </div>
+        </div>
+        <table>
+          <tr><th>时间</th><th>客户</th><th>本号</th><th>类型</th><th>医生</th><th>状态</th></tr>
+          <tr><td>09:00</td><td>王小雨</td><td>JY-2023-0187</td><td>复查</td><td>湖主任</td><td><span class="tag g">已到</span></td></tr>
+          <tr><td>09:30</td><td>陈一诺</td><td>JY-2025-0342</td><td>试戴</td><td>陈验配</td><td><span class="tag g">已到</span></td></tr>
+          <tr><td>10:00</td><td>李明轩</td><td>JY-2026-0451</td><td>初查</td><td>湖主任</td><td><span class="tag a">未到</span></td></tr>
+          <tr><td>10:30</td><td>周思远</td><td>JY-2024-0096</td><td>取片</td><td>—</td><td><span class="tag g">已到</span></td></tr>
+          <tr><td>11:00</td><td>林芷晴</td><td>JY-2022-0021</td><td>复查</td><td>湖主任</td><td><span class="tag r">取消</span></td></tr>
+        </table>
+        <div class="legend">三秒内可查到人：输入姓名或本号即出档案、纸本位置与最近复查。</div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><h2>今日待办</h2></div>
+        <ul class="todo">
+          <li><span class="n">5</span><div>回电：约定「下周联系」已到期<small>王小雨 · 陈一诺 · 周思远 …</small></div></li>
+          <li><span class="n">4</span><div>待核单：前台已提交，等验配核单<small>最早 09:20 提交</small></div></li>
+          <li><span class="n">3</span><div>待通知取片：已验片未通知<small>李明轩 等 3 人</small></div></li>
+          <li><span class="n">2</span><div>未到：超过预约时间 15 分钟<small>李明轩 10:00</small></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 新建档案 ============ -->
+  <section class="screen hide" id="s-patient">
+    <div class="crumb"><a href="#/desk">前台工作台</a> / 新建档案</div>
+    <h1>新建客户与档案</h1>
+    <p class="sub">建档即生成中心本号；医院转来的客户需同时登记原机构与原单号。</p>
+
+    <form onsubmit="return save(event,'档案已保存，本号 JY-2026-0452')">
+      <div class="block">
+        <div class="bh">基本信息<span class="opt">带 * 为必填</span></div>
+        <div class="fields">
+          <div class="f"><label class="req">姓名</label><input value="李明轩" required></div>
+          <div class="f"><label class="req">性别</label><select><option>男</option><option>女</option></select></div>
+          <div class="f"><label class="req">出生日期</label><input type="date" value="2015-03-08"></div>
+          <div class="f"><label class="req">手机号</label><input value="138 0013 8000" required></div>
+          <div class="f"><label>备用联系人</label><input placeholder="家长 / 监护人"></div>
+          <div class="f"><label>微信</label><input placeholder="用于后续沟通，非自动同步"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">来源与既往</div>
+        <div class="fields">
+          <div class="f"><label class="req">客户来源</label>
+            <select><option>到店咨询</option><option selected>医院转来</option><option>老客转介</option><option>线上咨询</option><option>其他</option></select></div>
+          <div class="f"><label>原机构</label><input value="深圳市人民医院"></div>
+          <div class="f"><label>原单号 / 曾用号</label><input value="YY-2409-017"></div>
+          <div class="f"><label class="req">既往配戴史</label>
+            <select><option>无</option><option selected>院外已配</option><option>本中心已配</option></select></div>
+          <div class="f"><label>首次配镜日期</label><input type="date" value="2024-09-12"></div>
+          <div class="f"><label>过敏史</label><input placeholder="药物 / 护理液过敏"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">备注</div>
+        <div class="fields c1">
+          <div class="f"><label>用药情况 / 其他说明</label><textarea placeholder="长期用药、眼部手术史、家长特殊要求"></textarea></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">系统生成<span class="opt">不可编辑</span></div>
+        <div class="fields">
+          <div class="f"><label>中心本号</label><input class="ro" value="JY-2026-0452（保存后生成）" readonly></div>
+          <div class="f"><label>建档人</label><input class="ro" value="张敏" readonly></div>
+          <div class="f"><label>建档时间</label><input class="ro" value="2026-12-16 14:20" readonly></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit">保存并建档</button>
+        <button class="btn ghost" type="button" onclick="go('#/desk')">取消</button>
+        <span class="note">保存后旧号自动挂到该档案下，后续用新号检索。</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ 新建预约 ============ -->
+  <section class="screen hide" id="s-appointment">
+    <div class="crumb"><a href="#/desk">前台工作台</a> / 新建预约</div>
+    <h1>新建预约</h1>
+    <p class="sub">预约只代表占了号源，到店签到后才算到店，完成检查后才算已复查。</p>
+
+    <form onsubmit="return save(event,'预约已登记：12-18 10:15 湖主任')">
+      <div class="block">
+        <div class="bh">客户</div>
+        <div class="fields">
+          <div class="f"><label class="req">客户</label><input value="王小雨　JY-2023-0187" required></div>
+          <div class="f"><label>上次复查</label><input class="ro" value="2026-09-12（95 天前）" readonly></div>
+          <div class="f"><label>建议复查</label><input class="ro" value="2026-12-12（已到期 4 天）" readonly></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">预约信息</div>
+        <div class="fields">
+          <div class="f"><label class="req">预约日期</label><input type="date" value="2026-12-18"></div>
+          <div class="f"><label class="req">时段</label>
+            <select><option>09:00</option><option>09:15</option><option>09:30</option><option>10:00</option><option selected>10:15</option><option>10:30</option></select>
+            <div class="hint">15 分钟粒度；12:00–14:00 午休不可约</div></div>
+          <div class="f"><label class="req">医生</label>
+            <select><option selected>湖主任</option><option>陈验配</option><option>李医生</option></select></div>
+          <div class="f"><label class="req">类型</label>
+            <select><option selected>复查</option><option>初查</option><option>试戴</option><option>取片</option><option>加号（临时到店）</option></select></div>
+          <div class="f"><label>来源</label>
+            <select><option>电话</option><option selected>微信</option><option>到店</option></select>
+            <div class="hint">仅记录沟通渠道，不采集聊天内容</div></div>
+          <div class="f"><label>备注</label><input placeholder="家长要求上午、需带旧镜片"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit">确认预约</button>
+        <button class="btn ghost" type="button" onclick="save(event,'已建立回电任务：12-17 前联系，责任人 张敏')">暂不约定，转回电任务</button>
+        <span class="note">约不下来时不要先占号源，建回电任务即可。</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ 新建订单 ============ -->
+  <section class="screen hide" id="s-order">
+    <div class="crumb"><a href="#/desk">前台工作台</a> / 新建订单</div>
+    <h1>新建订单</h1>
+    <p class="sub">前台只能选择验配岗已确认的参数版本，数值只读；改参必须回验配岗新增版本。</p>
+
+    <form onsubmit="return false">
+      <div class="block">
+        <div class="bh">订单信息</div>
+        <div class="fields">
+          <div class="f"><label class="req">客户</label><input class="ro" value="王小雨　JY-2023-0187" readonly></div>
+          <div class="f"><label class="req">参数版本</label>
+            <select><option selected>V3 · 2026-12-16 10:40 · 陈验配（当前）</option><option>V2 · 2026-09-12 · 陈验配</option></select></div>
+          <div class="f"><label class="req">镜片系列</label>
+            <select><option selected>梦戴维 · 标准</option><option>梦戴维 · 散光</option><option>其他</option></select></div>
+          <div class="f"><label>订单号</label><input class="ro" value="提交后由厂家系统返回" readonly></div>
+          <div class="f"><label class="req">数量</label><input type="number" value="2"></div>
+          <div class="f"><label>备注</label><input placeholder="加急 / 特殊包装"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">参数明细<span class="opt">只读，来自 V3</span></div>
+        <table class="params">
+          <tr><th>眼别</th><th>基弧 BC</th><th>直径</th><th>度数</th><th>散光</th><th>轴位</th></tr>
+          <tr><td>右眼 OD</td><td><b>8.62</b></td><td><b>10.6</b></td><td><b>-3.25</b></td><td><b>-0.75</b></td><td><b>180</b></td></tr>
+          <tr><td>左眼 OS</td><td><b>8.58</b></td><td><b>10.6</b></td><td><b>-3.00</b></td><td><b>-0.50</b></td><td><b>175</b></td></tr>
+        </table>
+        <div class="legend">系统自动比对左右眼是否都填、版本是否为当前版本；差异超过阈值会阻断提交。</div>
+      </div>
+
+      <div class="block">
+        <div class="bh">核对进度<span class="opt">四个人、四个动作，不能由同一人连做</span></div>
+        <ul class="steps" style="padding:8px 16px 14px">
+          <li class="done"><span class="dot">✓</span>前台自查　<span class="who2">张敏 · 14:05</span></li>
+          <li class="now" id="step-check"><span class="dot">2</span>验配核单　<span class="who2">待处理</span></li>
+          <li><span class="dot">3</span>中心确认　<span class="who2">核单后开放</span></li>
+          <li><span class="dot">4</span>公司确认　<span class="who2">发展大厦操作</span></li>
+        </ul>
+        <div class="legend">
+          <button class="btn ghost sm" type="button" onclick="mockCheck()">模拟：验配完成核单</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btn-submit" type="submit" disabled onclick="save(event,'订单已提交，等待中心确认')">提交订单</button>
+        <span class="note" id="submit-note">核单未完成，暂不可提交。</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ 诊室待检 ============ -->
+  <section class="screen hide" id="s-clinic">
+    <h1>今日待检</h1>
+    <p class="sub">点到名字即进入录入，全程点选为主；不清楚的字段可以留空，不要猜。</p>
+    <div class="panel">
+      <div class="phead">
+        <h2>已到店 · 3 人</h2>
+        <div class="right"><span class="tag">操作人 张敏</span><span class="tag a">PIN 切换</span></div>
+      </div>
+      <table>
+        <tr><th>时间</th><th>客户</th><th>年龄</th><th>本次项目</th><th>上次复查</th><th>上次眼轴 OD / OS</th><th></th></tr>
+        <tr><td>09:00</td><td>王小雨</td><td>11</td><td>复查</td><td>2026-09-12</td><td>24.61 / 24.58</td>
+          <td style="text-align:right"><button class="btn sm" onclick="go('#/clinic/exam')">开始录入</button></td></tr>
+        <tr><td>09:30</td><td>陈一诺</td><td>9</td><td>试戴</td><td>2026-12-09</td><td>23.80 / 23.76</td>
+          <td style="text-align:right"><button class="btn sm ghost" onclick="go('#/clinic/exam')">开始录入</button></td></tr>
+        <tr><td>10:30</td><td>周思远</td><td>13</td><td>取片 + 学戴</td><td>2026-06-20</td><td>25.02 / 24.97</td>
+          <td style="text-align:right"><button class="btn sm ghost" onclick="go('#/clinic/exam')">开始录入</button></td></tr>
+      </table>
+      <div class="legend">一台设备多人共用：换人只换操作人，不退出系统；每条记录落到具体人。</div>
+    </div>
+  </section>
+
+  <!-- ============ 检查录入 ============ -->
+  <section class="screen hide clinic" id="s-exam">
+    <div class="crumb"><a href="#/clinic">诊室待检</a> / 复查录入</div>
+
+    <div class="patientbar">
+      <div><span class="k">姓名</span><span class="v"><b>王小雨</b>　女 · 11 岁</span></div>
+      <div><span class="k">本号</span><span class="v">JY-2023-0187</span></div>
+      <div><span class="k">当前镜片</span><span class="v">梦戴维 · 2023-11 起用</span></div>
+      <div class="last">
+        <div><span class="k">上次复查</span><span class="v">09-12</span></div>
+        <div><span class="k">上次眼轴</span><span class="v">24.61 / 24.58</span></div>
+      </div>
+    </div>
+
+    <form onsubmit="return save(event,'本次复查已保存，已生成下次建议复查：2027-02-16')">
+      <div class="block">
+        <div class="bh">主诉<span class="opt">可多选，选「无明显不适」即清空其他</span></div>
+        <div class="chips">
+          <button type="button" class="chip" onclick="pick(this)">眼红</button>
+          <button type="button" class="chip" onclick="pick(this)">眼痛</button>
+          <button type="button" class="chip" onclick="pick(this)">畏光</button>
+          <button type="button" class="chip" onclick="pick(this)">流泪</button>
+          <button type="button" class="chip" onclick="pick(this)">异物感</button>
+          <button type="button" class="chip" onclick="pick(this)">视物模糊</button>
+          <button type="button" class="chip" onclick="pick(this)">分泌物增多</button>
+          <button type="button" class="chip" onclick="pick(this)">干涩</button>
+          <button type="button" class="chip" onclick="pick(this)">镜片偏位</button>
+          <button type="button" class="chip" onclick="pick(this)">镜片破损</button>
+          <button type="button" class="chip" onclick="pick(this)">护理问题</button>
+          <button type="button" class="chip" onclick="pick(this)">无明显不适</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">视力与眼轴<span class="opt">灰色为上次值，仅对照不可改</span></div>
+        <div class="fields">
+          <div class="f"><label>裸眼视力 OD</label><input value="0.8"></div>
+          <div class="f"><label>裸眼视力 OS</label><input value="0.8"></div>
+          <div class="f"><label>矫正视力 OD</label><input value="1.0"></div>
+          <div class="f"><label>矫正视力 OS</label><input value="1.0"></div>
+          <div class="f"><label>眼轴 OD</label><div class="unit"><input value="24.68"><i>mm</i></div><div class="hint">上次 24.61（+0.07）</div></div>
+          <div class="f"><label>眼轴 OS</label><div class="unit"><input value="24.65"><i>mm</i></div><div class="hint">上次 24.58（+0.07）</div></div>
+          <div class="f"><label>角膜曲率 K1 OD</label><div class="unit"><input value="42.35"><i>D</i></div></div>
+          <div class="f"><label>角膜曲率 K2 OD</label><div class="unit"><input value="43.10"><i>D</i></div></div>
+          <div class="f"><label>角膜曲率 K1 OS</label><div class="unit"><input value="42.20"><i>D</i></div></div>
+          <div class="f"><label>角膜曲率 K2 OS</label><div class="unit"><input value="42.95"><i>D</i></div></div>
+          <div class="f"><label>眼压 OD</label><div class="unit"><input value="15"><i>mmHg</i></div></div>
+          <div class="f"><label>眼压 OS</label><div class="unit"><input value="16"><i>mmHg</i></div></div>
+          <div class="f"><label>泪膜破裂时间 OU</label><div class="unit"><input value="9"><i>s</i></div></div>
+          <div class="f"><label>地形图</label><select><option>已拍，待上传</option><option>已上传</option><option>未拍</option></select></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">角膜与镜片</div>
+        <div class="fields">
+          <div class="f"><label>角膜情况</label>
+            <select><option>正常</option><option selected>点染</option><option>染色 2 级</option><option>其他</option></select></div>
+          <div class="f"><label>染色位置</label><input placeholder="如：上方偏颞侧"></div>
+          <div class="f"><label>镜片定位</label>
+            <select><option selected>位置正</option><option>轻度偏位</option><option>明显偏位</option></select></div>
+          <div class="f"><label>活动度</label><select><option>良好</option><option>偏小</option><option>偏大</option></select></div>
+          <div class="f"><label>沉淀 / 划痕</label><select><option>无</option><option>轻微</option><option>明显</option></select></div>
+          <div class="f"><label>镜片使用时长</label><div class="unit"><input value="37"><i>月</i></div></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">处置</div>
+        <div class="fields">
+          <div class="f"><label>角膜处置</label>
+            <select><option selected>停戴观察 1 天</option><option>无需处理</option><option>用药</option><option>转诊医生</option></select></div>
+          <div class="f"><label>镜片处置</label>
+            <select><option selected>继续使用</option><option>打磨调整</option><option>建议换片</option><option>停戴</option></select></div>
+          <div class="f"><label>是否需医生评估</label><select><option>否</option><option selected>是（已请湖主任查看）</option></select></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">下次安排<span class="opt">建议复查 ≠ 预约，定下时段才转预约</span></div>
+        <div class="chips">
+          <button type="button" class="chip" onclick="pickOne(this)">1 天</button>
+          <button type="button" class="chip" onclick="pickOne(this)">1 周</button>
+          <button type="button" class="chip" onclick="pickOne(this)">1 个月</button>
+          <button type="button" class="chip on" onclick="pickOne(this)">2 个月</button>
+          <button type="button" class="chip" onclick="pickOne(this)">3 个月</button>
+          <button type="button" class="chip" onclick="pickOne(this)">半年</button>
+          <button type="button" class="chip" onclick="pickOne(this)">自定义</button>
+        </div>
+        <div class="fields">
+          <div class="f"><label>建议复查日期</label><input type="date" value="2027-02-16"></div>
+          <div class="f"><label>家长是否已约定时段</label>
+            <select><option selected>未约定，建回电任务</option><option>已约定，转预约</option></select></div>
+          <div class="f"><label>跟进责任人</label><select><option selected>张敏</option><option>王丽</option></select></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="bh">医生意见与留痕</div>
+        <div class="fields">
+          <div class="f" style="grid-column:1/-1"><label>医生意见</label>
+            <textarea placeholder="角膜安全、是否继续配戴、复查重点">角膜上方轻度点染，停戴一天后复查；镜片位置正常，可继续配戴。</textarea></div>
+          <div class="f"><label>记录人</label><input class="ro" value="张敏（复查岗）" readonly></div>
+          <div class="f"><label>记录时间</label><input class="ro" value="2026-12-16 09:26" readonly></div>
+          <div class="f"><label>纸本页</label><input class="ro" value="病历本 第 9 页（待补写）" readonly></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit">保存本次记录</button>
+        <button class="btn ghost" type="button" onclick="save(event,'已保存，并生成回电任务：2027-02-16 前联系')">保存并建回电任务</button>
+        <span class="note">保存后不可覆盖，修改走「更正记录」。</span>
+      </div>
+    </form>
+  </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const routes = {
+  '#/desk': ['s-desk', 'desk'],
+  '#/desk/patient': ['s-patient', 'desk'],
+  '#/desk/appointment': ['s-appointment', 'desk'],
+  '#/desk/order': ['s-order', 'desk'],
+  '#/clinic': ['s-clinic', 'clinic'],
+  '#/clinic/exam': ['s-exam', 'clinic']
+};
+
+const sideDesk = `
+  <div class="t">前台</div>
+  <a href="#/desk" data-r="#/desk">今日工作台</a>
+  <a href="#/desk/patient" data-r="#/desk/patient">新建档案</a>
+  <a href="#/desk/appointment" data-r="#/desk/appointment">新建预约</a>
+  <a href="#/desk/order" data-r="#/desk/order">新建订单</a>
+  <div class="t">常用</div>
+  <a href="#/desk" >收费</a>
+  <a href="#/desk" >签署登记</a>
+  <a href="#/desk" >纸本位置</a>
+  <a href="#/desk" >回电任务</a>`;
+
+const sideClinic = `
+  <div class="t">诊室</div>
+  <a href="#/clinic" data-r="#/clinic">今日待检</a>
+  <a href="#/clinic/exam" data-r="#/clinic/exam">检查录入</a>
+  <div class="t">常用</div>
+  <a href="#/clinic" >上次记录</a>
+  <a href="#/clinic" >上传地形图</a>
+  <a href="#/clinic" >切换操作人</a>`;
+
+function go(h){ location.hash = h; }
+
+function render(){
+  const h = location.hash || '#/desk';
+  const r = routes[h] || routes['#/desk'];
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hide'));
+  document.getElementById(r[0]).classList.remove('hide');
+
+  const isClinic = r[1] === 'clinic';
+  document.getElementById('side').innerHTML = isClinic ? sideClinic : sideDesk;
+  document.getElementById('sw-desk').classList.toggle('on', !isClinic);
+  document.getElementById('sw-clinic').classList.toggle('on', isClinic);
+
+  document.querySelectorAll('#side a[data-r]').forEach(a => {
+    a.classList.toggle('on', a.dataset.r === h);
+  });
+  window.scrollTo(0,0);
+}
+
+function save(e, msg){
+  if(e) e.preventDefault();
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.classList.remove('show'), 2600);
+  return false;
+}
+
+function pick(el){
+  const chips = el.parentElement.querySelectorAll('.chip');
+  if(el.textContent.indexOf('无明显不适') > -1){
+    chips.forEach(c=>c.classList.remove('on'));
+    el.classList.add('on');
+    return;
+  }
+  el.classList.toggle('on');
+  const none = [...chips].find(c=>c.textContent.indexOf('无明显不适') > -1);
+  if(none) none.classList.remove('on');
+}
+
+function pickOne(el){
+  el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function mockCheck(){
+  const step = document.getElementById('step-check');
+  step.className = 'done';
+  step.innerHTML = '<span class="dot">✓</span>验配核单　<span class="who2">陈验配 · 14:12</span>';
+  document.getElementById('btn-submit').disabled = false;
+  document.getElementById('submit-note').textContent = '核单已完成，可提交；提交后进入中心确认。';
+}
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
